@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gastos del hogar</title>
+  <meta name="description" content="Registra los gastos de tu casa y mira en qué se va el dinero cada mes.">
+  <meta name="theme-color" content="#f6f2ff">
+  <script>
+    // Antes de pintar, para que no parpadee. La lógica completa está en js/paletas.js.
+    (({ dataset }, modo) => {
+      dataset.paleta = localStorage.getItem('gastos-hogar:paleta') || 'fiesta';
+      dataset.tema = modo === 'oscuro' || (modo !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'oscuro' : 'claro';
+    })(document.documentElement, localStorage.getItem('gastos-hogar:modo'));
+  </script>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gastos">
+  <link rel="apple-touch-icon" href="icons/icono-180.png">
+  <link rel="icon" href="icons/icono-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/paletas.css">
+</head>
+<body>
+  <main id="vista"></main>
+
+  <nav class="barra" aria-label="Secciones">
+    <button data-accion="ir" data-vista="inicio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+    <button data-accion="ir" data-vista="movimientos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Lista</button>
+    <button class="agregar" data-accion="nuevo-gasto" aria-label="Agregar gasto">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button data-accion="ir" data-vista="estadisticas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V4M19 20v-10"/></svg>Resumen</button>
+    <button data-accion="ir" data-vista="ajustes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Ajustes</button>
+  </nav>
+
+  <dialog id="hoja" aria-labelledby="hoja-titulo"></dialog>
+  <div id="aviso" role="status"></div>
+  <input id="archivo" type="file" accept="application/json,.json" hidden>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

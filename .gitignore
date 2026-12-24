@@ -1,0 +1,4 @@
+node_modules/
+.DS_Store
+*.log
+gastos-hogar-copia-*.json

@@ -1,0 +1,522 @@
+/* Cada paleta define los mismos nombres. Para crear otra: copia un bloque claro y su bloque oscuro,
+   y agrégala a la lista de js/paletas.js. */
+:root {
+  color-scheme: light;
+  --ingreso: #00b894;
+  --gasto: #f47230;
+  --entra: #007a62;
+  --peligro: #c22f30;
+  --tinte: 16%;
+  --radio: 18px;
+  --sobre: #ffffff; /* texto sobre saldo y botones de color */
+}
+
+[data-paleta="fiesta"] {
+  --fondo: #f6f2ff;
+  --tarjeta: #ffffff;
+  --texto: #231a3d;
+  --suave: #665d7d;
+  --linea: #e7e0f5;
+  --relleno: #eee8fb;
+  --acento: #5b34d6;
+  --boton: #5b34d6;
+  --hero: #4f2bc4;
+  --mas: #e8404f;
+  --d1: #ffc933;
+  --d2: #ff6b6b;
+  --d3: #19c9a5;
+}
+
+[data-paleta="tropical"] {
+  --fondo: #eefaf6;
+  --tarjeta: #ffffff;
+  --texto: #0f2e2a;
+  --suave: #4d6863;
+  --linea: #d6ebe4;
+  --relleno: #dff3ec;
+  --acento: #00705f;
+  --boton: #00705f;
+  --hero: #00685c;
+  --mas: #d6336c;
+  --d1: #ffd43b;
+  --d2: #ff7aa8;
+  --d3: #4cc9f0;
+}
+
+[data-paleta="atardecer"] {
+  --fondo: #fff4ec;
+  --tarjeta: #ffffff;
+  --texto: #3a1626;
+  --suave: #7a5562;
+  --linea: #f5dfd3;
+  --relleno: #fde7da;
+  --acento: #a81f5b;
+  --boton: #a81f5b;
+  --hero: #a81f5b;
+  --mas: #d9480f;
+  --d1: #ffb02e;
+  --d2: #ff8a4c;
+  --d3: #ff8fa3;
+}
+
+[data-paleta="grafito"] {
+  --fondo: #f5f5f6;
+  --tarjeta: #ffffff;
+  --texto: #1d1f22;
+  --suave: #5f6368;
+  --linea: #e4e5e7;
+  --relleno: #ececee;
+  --acento: #26282c;
+  --boton: #3a3d43;
+  --hero: #26282c;
+  --mas: #3a3d43;
+  --ingreso: #3a3d43;
+  --gasto: #a2a6ad;
+  --entra: #26282c;
+}
+
+[data-paleta="bosque"] {
+  --fondo: #f4f6f3;
+  --tarjeta: #ffffff;
+  --texto: #1c2a23;
+  --suave: #5a675f;
+  --linea: #e0e6e1;
+  --relleno: #e6ece7;
+  --acento: #2f5d4a;
+  --boton: #2f5d4a;
+  --hero: #2f5d4a;
+  --mas: #2f5d4a;
+  --ingreso: #2f5d4a;
+  --gasto: #8fb3a1;
+  --entra: #2f5d4a;
+}
+
+[data-paleta="niebla"] {
+  --fondo: #f3f5f8;
+  --tarjeta: #ffffff;
+  --texto: #1b2633;
+  --suave: #5b6673;
+  --linea: #dfe5ec;
+  --relleno: #e5ebf1;
+  --acento: #33506f;
+  --boton: #33506f;
+  --hero: #33506f;
+  --mas: #33506f;
+  --ingreso: #33506f;
+  --gasto: #8fa9c4;
+  --entra: #33506f;
+}
+
+[data-paleta="marino"] {
+  --fondo: #f1f5fa;
+  --tarjeta: #ffffff;
+  --texto: #12233a;
+  --suave: #53637a;
+  --linea: #dbe4ef;
+  --relleno: #e4ecf6;
+  --acento: #17457f;
+  --boton: #17457f;
+  --hero: #102f5c;
+  --mas: #b85a1e;
+  --d1: #d98242;
+  --d2: #3d7cc9;
+  --d3: #7fa6cc;
+}
+
+[data-paleta="selva"] {
+  --fondo: #f3f6ee;
+  --tarjeta: #ffffff;
+  --texto: #1b2a1a;
+  --suave: #57654f;
+  --linea: #dee6d3;
+  --relleno: #e8eedd;
+  --acento: #2f6330;
+  --boton: #2f6330;
+  --hero: #1f4a27;
+  --mas: #b3531c;
+  --d1: #e0a526;
+  --d2: #c4622d;
+  --d3: #7fae4f;
+}
+
+[data-paleta="carbon"] {
+  --fondo: #f2f4f6;
+  --tarjeta: #ffffff;
+  --texto: #181c21;
+  --suave: #58616b;
+  --linea: #dfe3e8;
+  --relleno: #e7ebef;
+  --acento: #0b63b5;
+  --boton: #0b63b5;
+  --hero: #1c2128;
+  --mas: #cf4a12;
+  --d1: #ff8a3d;
+  --d2: #2d8ff0;
+  --d3: #5d6875;
+}
+
+[data-paleta="cobre"] {
+  --fondo: #f7f4f1;
+  --tarjeta: #ffffff;
+  --texto: #2c211a;
+  --suave: #6e6058;
+  --linea: #e8e0d9;
+  --relleno: #efe8e2;
+  --acento: #8a4b26;
+  --boton: #8a4b26;
+  --hero: #4a2f20;
+  --mas: #8a4b26;
+  --ingreso: #8a4b26;
+  --gasto: #cfa58a;
+  --entra: #8a4b26;
+}
+
+[data-paleta="medianoche"] {
+  --fondo: #f3f4f8;
+  --tarjeta: #ffffff;
+  --texto: #171c2e;
+  --suave: #5a6075;
+  --linea: #dfe2eb;
+  --relleno: #e6e9f1;
+  --acento: #232f5b;
+  --boton: #34437c;
+  --hero: #1a2344;
+  --mas: #34437c;
+  --ingreso: #232f5b;
+  --gasto: #8f9bc7;
+  --entra: #232f5b;
+}
+
+[data-paleta="oliva"] {
+  --fondo: #f5f5f0;
+  --tarjeta: #ffffff;
+  --texto: #25271b;
+  --suave: #62655a;
+  --linea: #e3e4d9;
+  --relleno: #eaebe0;
+  --acento: #54592f;
+  --boton: #54592f;
+  --hero: #3d4124;
+  --mas: #54592f;
+  --ingreso: #54592f;
+  --gasto: #a9ae82;
+  --entra: #54592f;
+}
+
+[data-paleta="rosa"] {
+  --fondo: #fff1f6;
+  --tarjeta: #ffffff;
+  --texto: #3d1228;
+  --suave: #7b5265;
+  --linea: #f8dce7;
+  --relleno: #fde4ee;
+  --acento: #b81d64;
+  --boton: #b81d64;
+  --hero: #c2226c;
+  --mas: #8a2be2;
+  --d1: #ffb3d1;
+  --d2: #ff6fa5;
+  --d3: #ffd166;
+}
+
+[data-paleta="orquidea"] {
+  --fondo: #fbf2fd;
+  --tarjeta: #ffffff;
+  --texto: #331339;
+  --suave: #725679;
+  --linea: #efdcf3;
+  --relleno: #f5e5f8;
+  --acento: #852d96;
+  --boton: #852d96;
+  --hero: #742583;
+  --mas: #d02670;
+  --d1: #f7a8d8;
+  --d2: #c77dff;
+  --d3: #ffc2a1;
+}
+
+[data-paleta="ororosa"] {
+  --fondo: #fdf4f2;
+  --tarjeta: #ffffff;
+  --texto: #3a1f22;
+  --suave: #775a5c;
+  --linea: #f3dfdb;
+  --relleno: #f8e8e4;
+  --acento: #99454f;
+  --boton: #99454f;
+  --hero: #8c3f4c;
+  --mas: #a85a32;
+  --d1: #f3c5b5;
+  --d2: #e39a94;
+  --d3: #e8c27a;
+}
+
+[data-paleta="algodon"] {
+  --fondo: #fff5fa;
+  --tarjeta: #ffffff;
+  --texto: #3b2a42;
+  --suave: #6f5d76;
+  --linea: #f3e3ee;
+  --relleno: #fbe9f3;
+  --acento: #94407a;
+  --boton: #f7bfdc;
+  --hero: #fbc8e0;
+  --mas: #a9d8f5;
+  --d1: #fff0a8;
+  --d2: #a9d8f5;
+  --d3: #d9c2f5;
+  --sobre: #3b2a42;
+}
+
+[data-paleta="menta"] {
+  --fondo: #f1fbf7;
+  --tarjeta: #ffffff;
+  --texto: #1f3a34;
+  --suave: #51695f;
+  --linea: #d9eee6;
+  --relleno: #e2f5ee;
+  --acento: #22705c;
+  --boton: #aee8d3;
+  --hero: #b9efdc;
+  --mas: #ffc9b5;
+  --d1: #fff0a8;
+  --d2: #ffc9b5;
+  --d3: #a5dff0;
+  --sobre: #1f3a34;
+}
+
+[data-paleta="durazno"] {
+  --fondo: #fff7f0;
+  --tarjeta: #ffffff;
+  --texto: #432b20;
+  --suave: #765d50;
+  --linea: #f8e6d9;
+  --relleno: #fdebdf;
+  --acento: #99502c;
+  --boton: #ffcfb0;
+  --hero: #ffd8bf;
+  --mas: #d5c6f7;
+  --d1: #fff0a8;
+  --d2: #ffb8b8;
+  --d3: #d5c6f7;
+  --sobre: #432b20;
+}
+
+/* Oscuro. js/paletas.js pone data-tema según lo elegido en Ajustes o, en automático, según el iPhone. */
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --ingreso: #00a888;
+  --gasto: #e76624;
+  --entra: #3fd6b5;
+  --peligro: #ff8b8b;
+  --tinte: 30%;
+
+  &[data-paleta="fiesta"] {
+    --fondo: #15101f;
+    --tarjeta: #211a30;
+    --texto: #f3effb;
+    --suave: #b0a6c6;
+    --linea: #362c4b;
+    --relleno: #32284a;
+    --acento: #b9a7ff;
+  }
+  &[data-paleta="tropical"] {
+    --fondo: #0b1a18;
+    --tarjeta: #142824;
+    --texto: #eaf7f3;
+    --suave: #9dbab3;
+    --linea: #24403a;
+    --relleno: #1f3a34;
+    --acento: #5fdcc0;
+  }
+  &[data-paleta="atardecer"] {
+    --fondo: #1f1016;
+    --tarjeta: #301a22;
+    --texto: #fbeef0;
+    --suave: #cba9b3;
+    --linea: #4a2b36;
+    --relleno: #45262f;
+    --acento: #ff9dbb;
+  }
+  &[data-paleta="grafito"] {
+    --fondo: #121315;
+    --tarjeta: #1d1e21;
+    --texto: #f1f1f2;
+    --suave: #a5a8ad;
+    --linea: #303236;
+    --relleno: #2b2d31;
+    --acento: #e3e4e7;
+    --ingreso: #e3e4e7;
+    --gasto: #80848b;
+    --entra: #e3e4e7;
+  }
+  &[data-paleta="bosque"] {
+    --fondo: #111613;
+    --tarjeta: #1b221e;
+    --texto: #edf2ee;
+    --suave: #a0ada5;
+    --linea: #2d3831;
+    --relleno: #29332d;
+    --acento: #a5cdb9;
+    --ingreso: #a5cdb9;
+    --gasto: #5b8571;
+    --entra: #a5cdb9;
+  }
+  &[data-paleta="niebla"] {
+    --fondo: #11151a;
+    --tarjeta: #1b2129;
+    --texto: #edf1f5;
+    --suave: #a0abb7;
+    --linea: #2d3642;
+    --relleno: #29323d;
+    --acento: #a9c4e0;
+    --ingreso: #a9c4e0;
+    --gasto: #5c7b9b;
+    --entra: #a9c4e0;
+  }
+  &[data-paleta="marino"] {
+    --fondo: #0c131d;
+    --tarjeta: #16202e;
+    --texto: #ecf2f9;
+    --suave: #9dadc1;
+    --linea: #283547;
+    --relleno: #223046;
+    --acento: #8fbcf5;
+  }
+
+  &[data-paleta="selva"] {
+    --fondo: #10160e;
+    --tarjeta: #1a2218;
+    --texto: #eef4ea;
+    --suave: #a5b39c;
+    --linea: #2e3a29;
+    --relleno: #293524;
+    --acento: #a4d68f;
+  }
+
+  &[data-paleta="carbon"] {
+    --fondo: #0f1113;
+    --tarjeta: #1a1d21;
+    --texto: #eff2f5;
+    --suave: #a2abb5;
+    --linea: #2d3238;
+    --relleno: #282d33;
+    --acento: #6db6ff;
+  }
+
+  &[data-paleta="cobre"] {
+    --fondo: #161210;
+    --tarjeta: #221c18;
+    --texto: #f5efea;
+    --suave: #b5a79d;
+    --linea: #3a302a;
+    --relleno: #342b25;
+    --acento: #e3ad88;
+    --ingreso: #e3ad88;
+    --gasto: #8d6750;
+    --entra: #e3ad88;
+  }
+
+  &[data-paleta="medianoche"] {
+    --fondo: #0f1119;
+    --tarjeta: #191c27;
+    --texto: #eef0f7;
+    --suave: #a2a8bb;
+    --linea: #2c3142;
+    --relleno: #282d3d;
+    --acento: #adb9ea;
+    --ingreso: #adb9ea;
+    --gasto: #626e9e;
+    --entra: #adb9ea;
+  }
+
+  &[data-paleta="oliva"] {
+    --fondo: #131410;
+    --tarjeta: #1e2019;
+    --texto: #f1f2ea;
+    --suave: #abae9d;
+    --linea: #34372b;
+    --relleno: #2f3227;
+    --acento: #c7cd9b;
+    --ingreso: #c7cd9b;
+    --gasto: #7b8056;
+    --entra: #c7cd9b;
+  }
+  &[data-paleta="rosa"] {
+    --fondo: #1e0f17;
+    --tarjeta: #2e1823;
+    --texto: #fdeef4;
+    --suave: #d0a8ba;
+    --linea: #4a2838;
+    --relleno: #43232f;
+    --acento: #ff9cc6;
+  }
+
+  &[data-paleta="orquidea"] {
+    --fondo: #1a0f1d;
+    --tarjeta: #28182d;
+    --texto: #faeefc;
+    --suave: #c5a9cc;
+    --linea: #422a49;
+    --relleno: #3b2542;
+    --acento: #e6a3f2;
+  }
+
+  &[data-paleta="ororosa"] {
+    --fondo: #1c1213;
+    --tarjeta: #2b1c1e;
+    --texto: #fbf0ee;
+    --suave: #ccaeae;
+    --linea: #452f32;
+    --relleno: #3e2a2d;
+    --acento: #f2b3b3;
+  }
+
+  &[data-paleta="algodon"] {
+    --fondo: #1a141d;
+    --tarjeta: #271e2b;
+    --texto: #f8f0f9;
+    --suave: #bfaec5;
+    --linea: #3d3043;
+    --relleno: #372b3c;
+    --acento: #f5b8dc;
+  }
+
+  &[data-paleta="menta"] {
+    --fondo: #101917;
+    --tarjeta: #1a2623;
+    --texto: #ecf8f4;
+    --suave: #a3bdb4;
+    --linea: #2b3e39;
+    --relleno: #263833;
+    --acento: #a6ecd5;
+  }
+
+  &[data-paleta="durazno"] {
+    --fondo: #1b1410;
+    --tarjeta: #291f19;
+    --texto: #fbf2ec;
+    --suave: #c8b1a4;
+    --linea: #413129;
+    --relleno: #3a2c25;
+    --acento: #ffcaa8;
+  }
+}
+
+/* Minimalistas: un solo tono, sin color por categoría ni adornos */
+:is([data-paleta="grafito"], [data-paleta="bosque"], [data-paleta="niebla"],
+  [data-paleta="cobre"], [data-paleta="medianoche"], [data-paleta="oliva"]) {
+  & .hero { background: var(--hero); }
+  & .hero .suave { color: #e3e7ea; }
+  & .hero .pareja p { background: rgb(255 255 255 / .1); color: #fff; }
+  & .mov .icono, & .cats .opcion { background: var(--relleno); }
+  & .datos .tarjeta { background: var(--tarjeta); }
+  & .pista span { background: var(--acento); }
+}
+
+/* Pasteles: fondos suaves con texto oscuro */
+:is([data-paleta="algodon"], [data-paleta="menta"], [data-paleta="durazno"]) {
+  & .hero .suave { color: inherit; }
+  & .hero .pareja p { background: rgb(255 255 255 / .6); color: var(--sobre); }
+  & .pista span { background: color-mix(in srgb, var(--c) 70%, white); }
+}

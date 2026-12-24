@@ -1,0 +1,11 @@
+{
+  "name": "gastos-hogar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python -m http.server 5180",
+    "test": "node --test",
+    "iconos": "node scripts/generar-iconos.js"
+  }
+}

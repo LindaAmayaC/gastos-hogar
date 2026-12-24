@@ -1,0 +1,29 @@
+// Primero la red (siempre la última versión) y, si no hay internet, lo guardado.
+const CACHE = 'gastos-hogar-v4';
+const ARCHIVOS = [
+  './', 'css/estilos.css', 'css/paletas.css', 'manifest.webmanifest',
+  'js/app.js', 'js/calculos.js', 'js/datos.js', 'js/formato.js', 'js/hojas.js', 'js/paletas.js', 'js/vistas.js',
+  'icons/icono-180.png', 'icons/icono-192.png', 'icons/icono-512.png',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys()
+    .then((ks) => Promise.all(ks.filter((k) => k.startsWith('gastos-hogar-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      const r = await fetch(e.request);
+      if (r.ok) e.waitUntil(cache.put(e.request, r.clone()));
+      return r;
+    } catch {
+      return (await cache.match(e.request, { ignoreSearch: true })) ?? Response.error();
+    }
+  })());
+});
