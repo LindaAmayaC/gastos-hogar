@@ -84,6 +84,23 @@ export function resumenMes({ movimientos, salarios }, mes) {
   };
 }
 
+// Los dos pagos del mes cuando el salario llega cada 15 días (reparto [30, 70]).
+// `monto` es lo recibido si ya se registró, o lo que se espera si falta.
+export function cuotasMes(datos, mes, decimales = 0) {
+  if (datos.reparto.length < 2) return [];
+  const { acordado, salarioPendiente } = resumenMes(datos, mes);
+  const pagos = datos.movimientos.filter((m) => m.tipo === 'salario' && mesDe(m.fecha) === mes);
+  const recibido = [1, 2].map((n) => sumar(pagos.filter((p) => p.cuota === n)));
+  const redondear = (n) => Math.round(n * 10 ** decimales) / 10 ** decimales;
+  return datos.reparto.map((porcentaje, i) => {
+    const pagada = recibido[i] > 0;
+    // Si la otra cuota ya llegó, esta es todo lo que falta: así la suma siempre da el 100 %.
+    const esperado = recibido[1 - i] > 0 ? salarioPendiente
+      : Math.min(redondear((acordado * porcentaje) / 100), salarioPendiente);
+    return { cuota: i + 1, porcentaje, pagada, monto: pagada ? recibido[i] : esperado };
+  });
+}
+
 function agrupar(movimientos, mes, tipo, opciones, buscar) {
   const lista = movimientos.filter((m) => m.tipo === tipo && mesDe(m.fecha) === mes);
   const total = sumar(lista);
@@ -138,6 +155,7 @@ export function validarDatos(entrada, monedas) {
       id: String(m.id), tipo: m.tipo, monto: m.monto, fecha: m.fecha,
       nota: String(m.nota ?? '').slice(0, 80),
       ...(m.tipo === 'gasto' && { categoria: categoriaDe(m.categoria).id }),
+      ...(m.tipo === 'salario' && [1, 2].includes(m.cuota) && { cuota: m.cuota }),
       ...(m.tipo === 'otro' && { categoria: fuenteDe(m.categoria).id }),
     };
   });
@@ -151,5 +169,8 @@ export function validarDatos(entrada, monedas) {
     }
     salarios[mes] = monto;
   }
-  return { moneda: monedas.includes(entrada.moneda) ? entrada.moneda : 'COP', movimientos, salarios };
+  // Las copias anteriores no traen reparto: equivalen a un solo pago.
+  const [a, b] = Array.isArray(entrada.reparto) ? entrada.reparto : [];
+  const reparto = Number.isInteger(a) && a > 0 && a < 100 && a + b === 100 ? [a, b] : [100];
+  return { reparto, moneda: monedas.includes(entrada.moneda) ? entrada.moneda : 'COP', movimientos, salarios };
 }

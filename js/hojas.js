@@ -1,5 +1,5 @@
 // Formularios que suben desde abajo.
-import { CATEGORIAS, fechaISO, fuenteDe, FUENTES, leerMonto, mesDe, resumenMes } from './calculos.js';
+import { CATEGORIAS, cuotasMes, fechaISO, fuenteDe, FUENTES, leerMonto, mesDe, resumenMes } from './calculos.js';
 import { datos, definirSalario, eliminarMovimiento, guardarMovimiento } from './datos.js';
 import { decimales, dinero, esc, nombreMes, numero } from './formato.js';
 
@@ -74,7 +74,7 @@ export function hojaMovimiento({ tipo, mes, mov }) {
     ${mov ? `<button type="button" class="boton peligro" data-eliminar>Eliminar ${nombre}</button>` : ''}`,
   (v) => {
     exigir(v);
-    guardarMovimiento({ ...(mov && { id: mov.id }), tipo, monto: v.monto, fecha: v.fecha, nota: v.nota.trim(), ...(opciones && { categoria: v.categoria }) });
+    guardarMovimiento({ ...(mov && { id: mov.id }), tipo, monto: v.monto, fecha: v.fecha, nota: v.nota.trim(), ...(opciones && { categoria: v.categoria }), ...(mov?.cuota && { cuota: mov.cuota }) });
     return 'Guardado';
   });
   if (!mov) form.elements.monto.focus();
@@ -93,32 +93,75 @@ export function hojaMovimiento({ tipo, mes, mov }) {
 
 export function hojaDefinirSalario(mes) {
   const { acordado } = resumenMes(datos, mes);
+  const quincenal = datos.reparto.length === 2;
   const form = abrir('Salario mensual', `${campoMonto('Salario completo de un mes', acordado)}
-    <p class="suave chico">Escribe lo que te llega cuando te pagan el 100 %. Aplica desde ${nombreMes(mes)}.</p>`,
+    <fieldset><legend>¿Cómo te pagan?</legend><div class="dos">
+      <label class="opcion"><input type="radio" name="forma" value="uno" ${quincenal ? '' : 'checked'}><b>100%</b>Un solo pago al mes</label>
+      <label class="opcion"><input type="radio" name="forma" value="quincenal" ${quincenal ? 'checked' : ''}><b>Parcial</b>Cada 15 días</label></div></fieldset>
+    <div data-quincenal ${quincenal ? '' : 'hidden'}><div class="tarjeta">
+      <div class="rapidos">${[30, 50, 70].map((p) => `<button type="button" class="boton" data-primero="${p}">${p}% y ${100 - p}%</button>`).join('')}</div>
+      <label class="campo">Porcentaje del primer pago<input name="primero" inputmode="numeric" maxlength="2" autocomplete="off" value="${quincenal ? datos.reparto[0] : 30}"></label>
+      <p class="chico" data-reparto aria-live="polite"></p></div></div>
+    <p class="suave chico">El monto aplica desde ${nombreMes(mes)}.</p>`,
   (v) => {
     exigir(v, false);
-    definirSalario(mes, v.monto);
+    const p = Number(v.primero);
+    if (v.forma === 'quincenal' && !(Number.isInteger(p) && p >= 1 && p <= 99)) {
+      throw new Error('El primer pago debe estar entre 1% y 99%.');
+    }
+    definirSalario(mes, v.monto, v.forma === 'quincenal' ? [p, 100 - p] : [100]);
     return 'Salario guardado';
   });
+
+  const actualizar = () => {
+    form.querySelector('[data-quincenal]').hidden = form.elements.forma.value !== 'quincenal';
+    const p = Number(form.elements.primero.value);
+    const monto = leerMonto(form.elements.monto.value, decimales());
+    const parte = (n) => `${n}%${monto ? ` (${dinero((monto * n) / 100)})` : ''}`;
+    form.querySelector('[data-reparto]').textContent = Number.isInteger(p) && p >= 1 && p <= 99
+      ? `Primer pago: ${parte(p)}. Segundo pago: ${parte(100 - p)}.` : 'Escribe un número entre 1 y 99.';
+  };
+  form.addEventListener('input', actualizar);
+  form.addEventListener('click', (e) => {
+    const p = e.target.dataset?.primero;
+    if (!p) return;
+    form.elements.primero.value = p;
+    form.querySelector('.error').textContent = '';
+    actualizar();
+  });
+  actualizar();
   form.elements.monto.focus();
 }
 
 export function hojaPagoSalario(mes) {
   const r = resumenMes(datos, mes);
-  const yaHubo = r.salarioRecibido > 0;
+  const cuotas = cuotasMes(datos, mes, decimales());
+  const faltan = cuotas.filter((c) => !c.pagada && c.monto > 0);
+  const opciones = faltan.map((c) => ({
+    id: `cuota${c.cuota}`, titulo: `${c.cuota === 1 ? 'Primer' : 'Segundo'} pago`, monto: c.monto, cuota: c.cuota,
+    detalle: `${Math.round((c.monto / r.acordado) * 100)}% · ${dinero(c.monto)}`,
+  }));
+  // Con una sola cuota pendiente, "El resto" sería la misma opción repetida.
+  if (faltan.length !== 1) {
+    opciones.push({ id: 'todo', titulo: r.salarioRecibido ? 'El resto' : '100%', monto: r.salarioPendiente, detalle: dinero(r.salarioPendiente) });
+  }
+  opciones.push({ id: 'parcial', titulo: cuotas.length ? 'Otro monto' : 'Parcial', detalle: 'Solo una parte' });
+
   const form = abrir('Pago de salario', `
-    <fieldset><legend>¿Cuánto te pagaron?</legend><div class="dos">
-      <label class="opcion"><input type="radio" name="modo" value="todo" checked><b>${yaHubo ? 'El resto' : '100%'}</b>${dinero(r.salarioPendiente)}</label>
-      <label class="opcion"><input type="radio" name="modo" value="parcial"><b>Parcial</b>Solo una parte</label></div></fieldset>
+    <fieldset><legend>¿Cuánto te pagaron?</legend><div class="dos">${opciones.map((o, i) => `
+      <label class="opcion"><input type="radio" name="modo" value="${o.id}" ${i ? '' : 'checked'}><b>${o.titulo}</b>${o.detalle}</label>`).join('')}</div></fieldset>
     <div data-parcial hidden><div class="tarjeta">
       ${campoMonto('Monto recibido')}
       <div class="rapidos">${[25, 50, 75].map((p) => `<button type="button" class="boton" data-porcentaje="${p}">${p}%</button>`).join('')}</div>
       <p class="suave chico" data-equivale aria-live="polite">Los porcentajes son sobre ${dinero(r.acordado)}.</p></div></div>
     ${campoFecha(fechaInicial(mes))}`,
   (v) => {
-    const monto = v.modo === 'todo' ? r.salarioPendiente : v.monto;
+    const opcion = opciones.find((o) => o.id === v.modo);
+    const monto = opcion.monto ?? v.monto;
     exigir({ ...v, monto });
-    guardarMovimiento({ tipo: 'salario', monto, fecha: v.fecha, nota: '' });
+    // Una cuota es de este mes: con fecha de otro mes quedaría contada donde no va.
+    if (opcion.cuota && mesDe(v.fecha) !== mes) throw new Error(`La fecha debe ser de ${nombreMes(mes)}.`);
+    guardarMovimiento({ tipo: 'salario', monto, fecha: v.fecha, nota: '', ...(opcion.cuota && { cuota: opcion.cuota }) });
     return 'Pago registrado';
   });
 

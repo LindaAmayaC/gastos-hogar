@@ -1,8 +1,8 @@
 import {
-  adicionalesPorFuente, categoriaDe, fechaISO, fuenteDe, gastosPorCategoria, historial, mesDe, moverMes, promedioDiario, resumenMes,
+  adicionalesPorFuente, categoriaDe, cuotasMes, fechaISO, fuenteDe, gastosPorCategoria, historial, mesDe, moverMes, promedioDiario, resumenMes,
 } from './calculos.js';
 import { datos, MONEDAS } from './datos.js';
-import { corto, dinero, esc, mesCorto, nombreDia, nombreMes } from './formato.js';
+import { corto, decimales, dinero, esc, mesCorto, nombreDia, nombreMes } from './formato.js';
 import { modoActual, MODOS, paletaActual, PALETAS } from './paletas.js';
 
 const selectorMes = (mes) => `
@@ -18,7 +18,7 @@ const pista = (porcentaje, color = 'var(--ingreso)') =>
 function filaMovimiento(m) {
   const cat = m.tipo === 'otro' ? fuenteDe(m.categoria) : categoriaDe(m.categoria);
   const [icono, nombre, color] = {
-    gasto: [cat.icono, cat.nombre, cat.color], salario: ['💼', 'Salario', '#00b894'], otro: [cat.icono, cat.id === 'otro' ? 'Ingreso adicional' : cat.nombre, cat.color],
+    gasto: [cat.icono, cat.nombre, cat.color], salario: ['💼', m.cuota ? `Salario, ${m.cuota === 1 ? 'primer' : 'segundo'} pago` : 'Salario', '#00b894'], otro: [cat.icono, cat.id === 'otro' ? 'Ingreso adicional' : cat.nombre, cat.color],
   }[m.tipo];
   const entra = m.tipo !== 'gasto';
   return `
@@ -42,7 +42,7 @@ const delMes = (mes) => datos.movimientos
   .sort(([a, i], [b, j]) => b.fecha.localeCompare(a.fecha) || j - i)
   .map(([m]) => m);
 
-function tarjetaSalario(r) {
+function tarjetaSalario(r, cuotas) {
   if (r.estadoSalario === 'sin-definir') {
     return `<section class="tarjeta"><h2>¿Cuánto es tu salario al mes?</h2>
       <p class="suave">Con ese dato la app sabe si te pagaron todo o solo una parte.</p>
@@ -57,6 +57,9 @@ function tarjetaSalario(r) {
     <div class="fila"><h2>Salario</h2><strong class="num">${r.porcentajeSalario}%</strong></div>
     ${pista(r.porcentajeSalario)}
     <p>${texto}</p>
+    ${cuotas.filter((c) => c.pagada || r.estadoSalario !== 'completo').map((c) => `<div class="fila chico">
+      <span>${c.pagada ? '✅' : '⏳'} ${c.cuota === 1 ? 'Primer' : 'Segundo'} pago (${Math.round((c.monto / r.acordado) * 100)}%)</span>
+      <span class="num"><strong>${dinero(c.monto)}</strong> <span class="suave">${c.pagada ? 'recibido' : 'pendiente'}</span></span></div>`).join('')}
     ${r.estadoSalario === 'parcial' ? `<p class="suave chico">Cuando llegue el resto tendrás ${dinero(r.disponibleConPendiente)} disponibles.</p>` : ''}
     ${r.estadoSalario === 'completo' ? '' : '<button class="boton principal" data-accion="registrar-salario">Registrar pago</button>'}
   </section>`;
@@ -85,7 +88,7 @@ export function inicio({ mes }) {
         <p><span class="suave chico">Gastado</span><strong class="num">${dinero(r.gastado)}</strong></p>
       </div>
     </section>
-    ${tarjetaSalario(r)}
+    ${tarjetaSalario(r, cuotasMes(datos, mes, decimales()))}
     ${tarjetaAdicionales(r)}
     <div class="fila"><h2>Últimos movimientos</h2>
       ${recientes.length ? '<button class="enlace" data-accion="ir" data-vista="movimientos">Ver todos</button>' : ''}</div>
@@ -181,8 +184,8 @@ export function ajustes({ mes }) {
           <span class="muestra" aria-hidden="true">${p.muestra.map((c) => `<i style="background:${c}"></i>`).join('')}</span>${p.nombre}</label>`).join('')}</div></fieldset>`).join('')}
     </section>
     <section class="tarjeta"><h2>Salario mensual</h2>
-      <p>${acordado ? `${dinero(acordado)} en ${nombreMes(mes)}` : 'Aún no lo defines.'}</p>
-      <p class="suave chico">Si lo cambias, aplica desde ese mes en adelante. Los meses anteriores quedan igual.</p>
+      <p>${acordado ? `${dinero(acordado)} en ${nombreMes(mes)}, ${datos.reparto.length === 2 ? `cada 15 días: ${datos.reparto[0]}% y ${datos.reparto[1]}%` : 'en un solo pago'}.` : 'Aún no lo defines.'}</p>
+      <p class="suave chico">Si cambias el monto, aplica desde ese mes en adelante. Los meses anteriores quedan igual.</p>
       <button class="boton" data-accion="definir-salario">${acordado ? 'Cambiar salario' : 'Definir salario'}</button></section>
     <section class="tarjeta"><h2>Moneda</h2>
       <select class="ajuste" id="moneda" aria-label="Moneda">${Object.entries(MONEDAS).map(([c, m]) =>

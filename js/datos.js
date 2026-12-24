@@ -13,7 +13,7 @@ export const MONEDAS = {
   CLP: { nombre: 'Peso chileno', decimales: 0 },
 };
 
-const vacio = () => ({ moneda: 'COP', movimientos: [], salarios: {} });
+const vacio = () => ({ moneda: 'COP', reparto: [100], movimientos: [], salarios: {} });
 
 function cargar() {
   const texto = localStorage.getItem(CLAVE);
@@ -48,8 +48,8 @@ export function eliminarMovimiento(id) {
   guardar({ ...datos, movimientos: datos.movimientos.filter((m) => m.id !== id) });
 }
 
-export function definirSalario(mes, monto) {
-  guardar({ ...datos, salarios: { ...datos.salarios, [mes]: monto } });
+export function definirSalario(mes, monto, reparto) {
+  guardar({ ...datos, reparto, salarios: { ...datos.salarios, [mes]: monto } });
 }
 
 export function cambiarMoneda(moneda) {

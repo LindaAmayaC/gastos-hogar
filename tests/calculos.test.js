@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  adicionalesPorFuente, fechaISO, gastosPorCategoria, historial, leerMonto, moverMes,
+  adicionalesPorFuente, cuotasMes, fechaISO, gastosPorCategoria, historial, leerMonto, moverMes,
   promedioDiario, resumenMes, salarioAcordado, validarDatos,
 } from '../js/calculos.js';
 
@@ -30,6 +30,32 @@ test('dos pagos completan el 100 %', () => {
   assert.equal(r.estadoSalario, 'completo');
   assert.equal(r.porcentajeSalario, 100);
   assert.equal(r.salarioPendiente, 0);
+});
+
+test('salario cada 15 días: 30 % y luego 70 %', () => {
+  const base = { reparto: [30, 70], salarios: { '2026-12': 3200000 }, movimientos: [] };
+  const ver = (d) => cuotasMes(d, '2026-12').map((c) => [c.pagada, c.monto]);
+  assert.deepEqual(ver(base), [[false, 960000], [false, 2240000]]);
+  const una = { ...base, movimientos: [{ ...mov('salario', 960000, '2026-12-15'), cuota: 1 }] };
+  assert.deepEqual(ver(una), [[true, 960000], [false, 2240000]]);
+  assert.equal(resumenMes(una, '2026-12').porcentajeSalario, 30);
+  const dos = { ...base, movimientos: [...una.movimientos, { ...mov('salario', 2240000, '2026-12-30'), cuota: 2 }] };
+  assert.equal(resumenMes(dos, '2026-12').estadoSalario, 'completo');
+  assert.deepEqual(cuotasMes({ ...base, reparto: [100] }, '2026-12'), []);
+});
+
+test('las dos cuotas suman el salario exacto aunque haya redondeo', () => {
+  const d = { reparto: [33, 67], salarios: { '2026-12': 1000001 }, movimientos: [] };
+  const primera = cuotasMes(d, '2026-12')[0].monto;
+  const segunda = cuotasMes({ ...d, movimientos: [{ ...mov('salario', primera, '2026-12-15'), cuota: 1 }] }, '2026-12')[1].monto;
+  assert.equal(primera + segunda, 1000001);
+});
+
+test('el reparto se conserva en las copias y las antiguas valen como un solo pago', () => {
+  const leer = (extra) => validarDatos({ salarios: {}, movimientos: [], ...extra }, ['COP']).reparto;
+  assert.deepEqual(leer({ reparto: [30, 70] }), [30, 70]);
+  assert.deepEqual(leer({}), [100]);
+  assert.deepEqual(leer({ reparto: [30, 90] }), [100]);
 });
 
 test('casi completo no se muestra como 100 %', () => {

@@ -5,7 +5,7 @@ App web instalable (PWA) para registrar los gastos de la casa desde el iPhone. H
 ## Qué hace
 
 - Registro de gastos por categoría, con nota y fecha. Se pueden editar y eliminar.
-- Salario pagado al 100 % o por partes: muestra qué porcentaje llegó y cuánto falta.
+- Salario pagado al 100 %, cada 15 días (30 % y 70 %, u otro reparto) o por partes: muestra qué porcentaje llegó y cuánto falta.
 - Ingresos adicionales por tipo (freelance, ventas, primas, regalos…).
 - Resumen mensual: gasto por categoría, promedio diario y comparación de los últimos 6 meses.
 - Funciona sin internet, con modo claro, oscuro o automático.
