@@ -303,19 +303,39 @@
 }
 
 [data-paleta="rubi"] {
-  --fondo: #fff3f1;
+  --fondo: #f6f5f5;
   --tarjeta: #ffffff;
-  --texto: #3a1414;
-  --suave: #785454;
-  --linea: #f6dcd8;
-  --relleno: #fce6e2;
-  --acento: #a81e22;
-  --boton: #a81e22;
-  --hero: #9f1d20;
-  --mas: #d9480f;
-  --d1: #ffb703;
-  --d2: #ff6b5e;
-  --d3: #ffc2b8;
+  --texto: #191717;
+  --suave: #625c5c;
+  --linea: #e6e2e2;
+  --relleno: #eeebeb;
+  --acento: #c4221f;
+  --boton: linear-gradient(120deg, #dd2f00, #e0006c);
+  --hero: linear-gradient(120deg, #dd2f00, #e0006c);
+  --mas: linear-gradient(120deg, #dd2f00, #e0006c);
+  --d1: rgb(255 255 255 / .2);
+  --d2: rgb(255 255 255 / .2);
+  --d3: transparent;
+  --ingreso: #5c5757;
+  --gasto: #f0304f;
+}
+
+[data-paleta="amatista"] {
+  --fondo: #fbf1f9;
+  --tarjeta: #ffffff;
+  --texto: #2d0f33;
+  --suave: #6f5474;
+  --linea: #efdcee;
+  --relleno: #f6e6f4;
+  --acento: #a3157a;
+  --boton: linear-gradient(120deg, #c9157b, #a3189c);
+  --hero: linear-gradient(150deg, #a8126c, #56209a);
+  --mas: linear-gradient(180deg, #d1187f, #6a1fb0);
+  --d1: rgb(255 120 200 / .35);
+  --d2: rgb(180 110 255 / .35);
+  --d3: rgb(255 255 255 / .12);
+  --ingreso: #6a4ce2;
+  --gasto: #e0379a;
 }
 
 /* Oscuro. js/paletas.js pone data-tema según lo elegido en Ajustes o, en automático, según el iPhone. */
@@ -518,13 +538,26 @@
     --acento: #ffcaa8;
   }
   &[data-paleta="rubi"] {
-    --fondo: #1c0f0f;
-    --tarjeta: #2c1919;
-    --texto: #fdf0ee;
-    --suave: #cfaaa7;
-    --linea: #482a2a;
-    --relleno: #412525;
-    --acento: #ffa19a;
+    --fondo: #0e0e0e;
+    --tarjeta: #1c1c1c;
+    --texto: #f7f5f5;
+    --suave: #a8a3a3;
+    --linea: #303030;
+    --relleno: #2a2a2a;
+    --acento: #ff6a4d;
+    --ingreso: #c9c4c4;
+    --gasto: #ff3b57;
+  }
+  &[data-paleta="amatista"] {
+    --fondo: #12060f;
+    --tarjeta: #3b1247;
+    --texto: #fdf2fb;
+    --suave: #dcbfe0;
+    --linea: #64306b;
+    --relleno: #4e1d5a;
+    --acento: #ff8fd0;
+    --ingreso: #9887ef;
+    --gasto: #f0479f;
   }
 }
 
@@ -544,4 +577,28 @@
   & .hero .suave { color: inherit; }
   & .hero .pareja p { background: rgb(255 255 255 / .6); color: var(--sobre); }
   & .pista span { background: color-mix(in srgb, var(--c) 70%, white); }
+}
+
+/* Rubí: superficies neutras y un degradado rojo a fucsia como único color */
+[data-paleta="rubi"] {
+  & .hero .suave { color: #fff; }
+  & .hero .pareja p { background: rgb(0 0 0 / .22); color: #fff; }
+  & .pista span { background: linear-gradient(90deg, #ff3d00, #ff0080); }
+  & .mov .icono, & .cats .opcion { background: var(--relleno); }
+  & .datos .tarjeta { background: var(--tarjeta); }
+}
+
+/* Amatista: de negro a morado, con tarjetas vino y violeta en oscuro */
+[data-paleta="amatista"] {
+  & .hero .suave { color: #fff; }
+  & .hero .pareja p { background: rgb(0 0 0 / .24); color: #fff; }
+  & .pista span { background: linear-gradient(90deg, #e0259a, #8b45e0); }
+  & .mov .icono, & .cats .opcion { background: var(--relleno); }
+  & .datos .tarjeta { background: var(--tarjeta); }
+}
+[data-paleta="amatista"][data-tema="oscuro"] {
+  & body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, #12060f, #2c0d3d); }
+  & .tarjeta, & .datos .tarjeta, & .lista:not(.plana) { background: linear-gradient(160deg, #561547, #2e1152); }
+  & .lista.plana { background: none; }
+  & .barra { background: #12060f; }
 }
