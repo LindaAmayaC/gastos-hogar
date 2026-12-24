@@ -1,8 +1,8 @@
 // Primero la red (siempre la última versión) y, si no hay internet, lo guardado.
-const CACHE = 'gastos-hogar-v5';
+const CACHE = 'gastos-hogar-v6';
 const ARCHIVOS = [
   './', 'css/estilos.css', 'css/paletas.css', 'manifest.webmanifest',
-  'js/app.js', 'js/calculos.js', 'js/datos.js', 'js/formato.js', 'js/hojas.js', 'js/nube.js', 'js/paletas.js', 'js/sincro.js', 'js/vistas.js',
+  'js/app.js', 'js/calculos.js', 'js/datos.js', 'js/formato.js', 'js/hojas.js', 'js/lector.js', 'js/nube.js', 'js/paletas.js', 'js/recibo.js', 'js/sincro.js', 'js/vistas.js',
   'icons/icono-180.png', 'icons/icono-192.png', 'icons/icono-512.png',
 ];
 

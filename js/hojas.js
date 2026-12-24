@@ -2,6 +2,8 @@
 import { CATEGORIAS, cuotasMes, fechaISO, fuenteDe, FUENTES, leerMonto, mesDe, resumenMes } from './calculos.js';
 import { datos, definirSalario, eliminarFijo, eliminarMovimiento, guardarFijo, guardarMovimiento, pagarFijo } from './datos.js';
 import { crearCuenta, entrar, recuperar, salir } from './nube.js';
+import { leerImagen } from './lector.js';
+import { interpretar } from './recibo.js';
 import { decimales, dinero, esc, nombreMes, numero } from './formato.js';
 
 const hoja = document.querySelector('#hoja');
@@ -83,12 +85,42 @@ function exigir({ monto, fecha }, conFecha = true) {
   if (conFecha && fecha > fechaISO()) throw new Error('La fecha no puede ser futura.');
 }
 
+async function llenarConFoto(form, entrada) {
+  const [archivo] = entrada.files;
+  entrada.value = '';
+  if (!archivo) return;
+  const aviso = form.querySelector('[data-lectura]');
+  const campos = ['monto', 'categoria', 'nota', 'fecha'];
+  const antes = campos.map((c) => form.elements[c].value);
+  entrada.disabled = true;
+  document.activeElement?.blur();
+  aviso.textContent = '⏳ Preparando el lector. La primera vez tarda un poco más…';
+  try {
+    const texto = await leerImagen(archivo, (p) => { aviso.textContent = `⏳ Leyendo… ${Math.round(p * 100)}%`; });
+    const leido = interpretar(texto, { decimales: decimales() });
+    const encontrados = { monto: leido.monto && numero(leido.monto), categoria: leido.categoria ?? 'otros', nota: leido.nota, fecha: leido.fecha };
+    // Lo que la persona escribió mientras se leía la foto no se toca.
+    campos.forEach((c, i) => { if (encontrados[c] && form.elements[c].value === antes[i]) form.elements[c].value = encontrados[c]; });
+    const faltan = [!leido.monto && 'el monto', !leido.fecha && 'la fecha', !leido.categoria && 'la categoría'].filter(Boolean);
+    aviso.textContent = faltan.length
+      ? `⚠️ No reconocí ${new Intl.ListFormat('es', { type: 'disjunction' }).format(faltan)}. Revisa todo antes de guardar.`
+      : '✅ Revisa los datos y corrige lo que haga falta antes de guardar.';
+  } catch (e) {
+    aviso.textContent = `⚠️ ${e.message}`;
+  } finally {
+    entrada.disabled = false;
+  }
+}
+
 export function hojaMovimiento({ tipo, mes, mov }) {
   const esGasto = tipo === 'gasto';
   const opciones = { gasto: CATEGORIAS, otro: FUENTES }[tipo];
   const elegida = tipo === 'otro' && mov ? fuenteDe(mov.categoria).id : mov?.categoria;
   const nombre = { gasto: 'gasto', salario: 'pago', otro: 'ingreso' }[tipo];
+  const conFoto = esGasto && !mov;
   const form = abrir(`${mov ? 'Editar' : 'Nuevo'} ${nombre}`, `
+    ${conFoto ? `<div class="foto"><label class="boton"><span aria-hidden="true">📷</span> Leer foto o captura<input type="file" accept="image/*" data-foto></label>
+      <p class="suave chico" role="status" data-lectura></p></div>` : ''}
     ${campoMonto('Monto', mov?.monto)}
     ${opciones ? `<fieldset><legend>${esGasto ? 'Categoría' : '¿De dónde viene?'}</legend><div class="cats">${opciones.map((c, i) => `
       <label class="opcion" style="--c:${c.color}"><input type="radio" name="categoria" value="${c.id}" ${(mov ? elegida === c.id : i === 0) ? 'checked' : ''}><b aria-hidden="true">${c.icono}</b>${c.nombre}</label>`).join('')}</div></fieldset>` : ''}
@@ -101,6 +133,7 @@ export function hojaMovimiento({ tipo, mes, mov }) {
     return 'Guardado';
   });
   if (!mov) form.elements.monto.focus();
+  if (conFoto) form.querySelector('[data-foto]').addEventListener('change', (e) => llenarConFoto(form, e.target));
 
   alEliminar(form, () => eliminarMovimiento(mov.id));
 }

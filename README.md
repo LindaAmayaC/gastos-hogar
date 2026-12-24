@@ -39,6 +39,10 @@ Si agregas un archivo, súmalo a la lista de `sw.js` para que funcione sin inter
 
 Firebase con inicio de sesión por correo y Firestore. La app guarda primero en el teléfono y sincroniza cuando hay internet. Cada persona crea su cuenta desde la app y ve solo sus datos (`hogares/<uid>`). Las reglas están en `firestore.rules` y se publican a mano en la consola de Firebase. En Authentication se ve quién se ha registrado.
 
+## Leer una foto o captura
+
+En un gasto nuevo, "Leer foto o captura" llena monto, fecha, nota y categoría para revisarlos antes de guardar. La lectura ocurre en el propio dispositivo con Tesseract (`js/lector.js`); la imagen no se envía ni se guarda. Las reglas y los comercios conocidos están en `js/recibo.js`.
+
 ## Instalar en el iPhone
 
 1. Publica la carpeta en un sitio con HTTPS (GitHub Pages, Netlify, Vercel).

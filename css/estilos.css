@@ -168,6 +168,12 @@ legend { font-size: 14px; font-weight: 600; padding: 0 0 6px; }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .dos .cats .opcion { background: color-mix(in srgb, var(--c) var(--tinte), var(--tarjeta)); box-shadow: none; }
 .opcion b { font-size: 20px; }
+.foto { display: grid; gap: 6px; }
+.foto label { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.foto input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.foto label:has(:focus-visible) { outline: 3px solid var(--acento); outline-offset: 2px; }
+.foto label:has(:disabled) { opacity: .6; }
+.foto p:empty { display: none; }
 .rapidos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .rapidos .boton { min-height: 44px; padding: 8px; }
 .error { color: var(--peligro); font-weight: 600; }
