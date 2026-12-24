@@ -1,6 +1,6 @@
 // Formularios que suben desde abajo.
 import { CATEGORIAS, cuotasMes, fechaISO, fuenteDe, FUENTES, leerMonto, mesDe, resumenMes } from './calculos.js';
-import { datos, definirSalario, eliminarMovimiento, guardarMovimiento } from './datos.js';
+import { datos, definirSalario, eliminarFijo, eliminarMovimiento, guardarFijo, guardarMovimiento, pagarFijo } from './datos.js';
 import { decimales, dinero, esc, nombreMes, numero } from './formato.js';
 
 const hoja = document.querySelector('#hoja');
@@ -54,6 +54,19 @@ hoja.addEventListener('click', (e) => {
   if (e.target === hoja || e.target.closest('[data-cerrar]')) hoja.close();
 });
 
+function alEliminar(form, eliminar) {
+  form.querySelector('[data-eliminar]')?.addEventListener('click', (e) => {
+    if (!e.target.dataset.seguro) {
+      e.target.dataset.seguro = '1';
+      e.target.textContent = 'Toca otra vez para eliminar';
+      return;
+    }
+    eliminar();
+    hoja.close();
+    alGuardar(null, 'Eliminado');
+  });
+}
+
 function exigir({ monto, fecha }, conFecha = true) {
   if (!monto) throw new Error('Escribe un monto mayor que cero.');
   if (conFecha && !fecha) throw new Error('Elige una fecha.');
@@ -74,20 +87,63 @@ export function hojaMovimiento({ tipo, mes, mov }) {
     ${mov ? `<button type="button" class="boton peligro" data-eliminar>Eliminar ${nombre}</button>` : ''}`,
   (v) => {
     exigir(v);
-    guardarMovimiento({ ...(mov && { id: mov.id }), tipo, monto: v.monto, fecha: v.fecha, nota: v.nota.trim(), ...(opciones && { categoria: v.categoria }), ...(mov?.cuota && { cuota: mov.cuota }) });
+    guardarMovimiento({ ...(mov && { id: mov.id }), tipo, monto: v.monto, fecha: v.fecha, nota: v.nota.trim(), ...(opciones && { categoria: v.categoria }), ...(mov?.cuota && { cuota: mov.cuota }), ...(mov?.fijo && { fijo: mov.fijo }) });
     return 'Guardado';
   });
   if (!mov) form.elements.monto.focus();
 
-  form.querySelector('[data-eliminar]')?.addEventListener('click', (e) => {
-    if (!e.target.dataset.seguro) {
-      e.target.dataset.seguro = '1';
-      e.target.textContent = 'Toca otra vez para eliminar';
-      return;
-    }
-    eliminarMovimiento(mov.id);
-    hoja.close();
-    alGuardar(null, 'Eliminado');
+  alEliminar(form, () => eliminarMovimiento(mov.id));
+}
+
+const COMUNES = [
+  ['Arriendo', 'vivienda'], ['Luz', 'servicios'], ['Agua', 'servicios'], ['Gas', 'servicios'],
+  ['Internet', 'servicios'], ['Celular', 'servicios'], ['Tarjeta', 'deudas'], ['Streaming', 'ocio'],
+];
+
+export function hojaFijo({ mes, fijo }) {
+  const form = abrir(fijo ? 'Editar gasto fijo' : 'Nuevo gasto fijo', `
+    ${fijo ? '' : `<div class="comunes">${COMUNES.map(([n, c]) => `<button type="button" class="boton" data-comun="${c}">${n}</button>`).join('')}</div>`}
+    <label class="campo">¿Qué pagas?<input name="nombre" maxlength="40" autocomplete="off" placeholder="Ej.: Luz" value="${esc(fijo?.nombre ?? '')}"></label>
+    ${campoMonto('Valor habitual', fijo?.monto)}
+    <p class="suave chico">Si un mes cambia, como la luz o la tarjeta, lo ajustas al pagar.</p>
+    <div class="dos">
+      <label class="campo">Categoría<select name="categoria">${CATEGORIAS.map((c) => `<option value="${c.id}" ${c.id === (fijo?.categoria ?? 'servicios') ? 'selected' : ''}>${c.icono} ${c.nombre}</option>`).join('')}</select></label>
+      <label class="campo">Día de pago<input name="dia" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="1 a 31" value="${fijo?.dia ?? ''}"></label></div>
+    ${fijo ? '<button type="button" class="boton peligro" data-eliminar>Eliminar gasto fijo</button><p class="suave chico">Los pagos que ya hiciste se conservan en tu lista de gastos.</p>' : ''}`,
+  (v) => {
+    const nombre = v.nombre.trim();
+    const dia = Number(v.dia);
+    if (!nombre) throw new Error('Escribe qué pagas.');
+    exigir(v, false);
+    if (!(Number.isInteger(dia) && dia >= 1 && dia <= 31)) throw new Error('El día de pago debe estar entre 1 y 31.');
+    guardarFijo({ ...(fijo && { id: fijo.id }), nombre, categoria: v.categoria, monto: v.monto, dia, desde: fijo?.desde ?? mes });
+    return 'Gasto fijo guardado';
+  });
+  form.addEventListener('click', (e) => {
+    const categoria = e.target.dataset?.comun;
+    if (!categoria) return;
+    form.elements.nombre.value = e.target.textContent;
+    form.elements.categoria.value = categoria;
+    form.elements.monto.focus();
+  });
+  alEliminar(form, () => eliminarFijo(fijo.id));
+}
+
+export function hojaPagarFijo(mes, fijo) {
+  const form = abrir(`Pagar ${esc(fijo.nombre)}`, `
+    ${campoMonto('¿Cuánto pagaste?', fijo.monto)}
+    <label class="casilla" hidden><input type="checkbox" name="actualizar"> Usar este valor los próximos meses</label>
+    ${campoFecha(fechaInicial(mes))}`,
+  (v) => {
+    exigir(v);
+    if (mesDe(v.fecha) !== mes) throw new Error(`La fecha debe ser de ${nombreMes(mes)}.`);
+    pagarFijo(fijo, { monto: v.monto, fecha: v.fecha, actualizar: Boolean(v.actualizar) });
+    return `${fijo.nombre}: pagado`;
+  });
+  form.querySelector('[type=submit]').textContent = 'Pagar';
+  form.addEventListener('input', () => {
+    const monto = leerMonto(form.elements.monto.value, decimales());
+    form.querySelector('.casilla').hidden = !monto || monto === fijo.monto;
   });
 }
 

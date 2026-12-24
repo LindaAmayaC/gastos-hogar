@@ -302,6 +302,22 @@
   --sobre: #432b20;
 }
 
+[data-paleta="rubi"] {
+  --fondo: #fff3f1;
+  --tarjeta: #ffffff;
+  --texto: #3a1414;
+  --suave: #785454;
+  --linea: #f6dcd8;
+  --relleno: #fce6e2;
+  --acento: #a81e22;
+  --boton: #a81e22;
+  --hero: #9f1d20;
+  --mas: #d9480f;
+  --d1: #ffb703;
+  --d2: #ff6b5e;
+  --d3: #ffc2b8;
+}
+
 /* Oscuro. js/paletas.js pone data-tema según lo elegido en Ajustes o, en automático, según el iPhone. */
 :root[data-tema="oscuro"] {
   color-scheme: dark;
@@ -500,6 +516,15 @@
     --linea: #413129;
     --relleno: #3a2c25;
     --acento: #ffcaa8;
+  }
+  &[data-paleta="rubi"] {
+    --fondo: #1c0f0f;
+    --tarjeta: #2c1919;
+    --texto: #fdf0ee;
+    --suave: #cfaaa7;
+    --linea: #482a2a;
+    --relleno: #412525;
+    --acento: #ffa19a;
   }
 }
 

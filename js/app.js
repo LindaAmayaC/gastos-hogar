@@ -1,6 +1,6 @@
 import { fechaISO, mesDe, moverMes, validarDatos } from './calculos.js';
 import { cambiarMoneda, datos, MONEDAS, restaurar } from './datos.js';
-import { conectar, hojaDefinirSalario, hojaMovimiento, hojaPagoSalario, hojaRestaurar } from './hojas.js';
+import { conectar, hojaDefinirSalario, hojaFijo, hojaMovimiento, hojaPagarFijo, hojaPagoSalario, hojaRestaurar } from './hojas.js';
 import { aplicarApariencia, elegirModo, elegirPaleta } from './paletas.js';
 import * as vistas from './vistas.js';
 
@@ -10,7 +10,7 @@ const estado = { vista: 'inicio', mes: mesDe(fechaISO()), filtro: 'todos', barra
 function pintar() {
   $('#vista').innerHTML = vistas[estado.vista](estado);
   document.querySelectorAll('.barra [data-vista]').forEach((b) => {
-    if (b.dataset.vista === estado.vista) b.setAttribute('aria-current', 'page');
+    if (b.dataset.vista === (estado.vista === 'fijos' ? 'inicio' : estado.vista)) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
 }
@@ -66,6 +66,9 @@ const acciones = {
     const mov = datos.movimientos.find((m) => m.id === id);
     hojaMovimiento({ tipo: mov.tipo, mes: estado.mes, mov });
   },
+  'nuevo-fijo': () => hojaFijo({ mes: estado.mes }),
+  'editar-fijo': ({ id }) => hojaFijo({ mes: estado.mes, fijo: datos.fijos.find((f) => f.id === id) }),
+  'pagar-fijo': ({ id }) => hojaPagarFijo(estado.mes, datos.fijos.find((f) => f.id === id)),
   exportar,
   importar: () => $('#archivo').click(),
 };

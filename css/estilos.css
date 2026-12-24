@@ -78,6 +78,20 @@ main {
 .mov .entra { color: var(--entra); }
 .vacio { text-align: center; padding: 28px 16px; }
 
+/* Gastos fijos */
+.fijo { display: flex; align-items: center; padding-right: 12px; }
+.fijo + .fijo { border-top: 1px solid var(--linea); }
+.fijo .mov { flex: 1; min-width: 0; padding-right: 10px; }
+.fijo .mov .detalle span { white-space: normal; overflow-wrap: anywhere; }
+.accion { flex: none; min-width: 64px; min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--relleno); font-weight: 600; font-size: 14px; }
+.accion.pagar { background: var(--boton); color: var(--sobre); }
+.lista.plana { margin: 0 -16px; border-radius: 0; }
+.vencido { color: var(--peligro); font-weight: 600; }
+.comunes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.comunes .boton { min-height: 44px; padding: 6px 2px; font-size: 13px; }
+.casilla { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.casilla input { width: 24px; height: 24px; accent-color: var(--acento); }
+
 /* Resumen */
 .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .datos .tarjeta { gap: 2px; align-content: start; }

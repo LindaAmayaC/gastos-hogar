@@ -13,7 +13,7 @@ export const MONEDAS = {
   CLP: { nombre: 'Peso chileno', decimales: 0 },
 };
 
-const vacio = () => ({ moneda: 'COP', reparto: [100], movimientos: [], salarios: {} });
+const vacio = () => ({ moneda: 'COP', reparto: [100], movimientos: [], salarios: {}, fijos: [] });
 
 function cargar() {
   const texto = localStorage.getItem(CLAVE);
@@ -50,6 +50,27 @@ export function eliminarMovimiento(id) {
 
 export function definirSalario(mes, monto, reparto) {
   guardar({ ...datos, reparto, salarios: { ...datos.salarios, [mes]: monto } });
+}
+
+export function guardarFijo(fijo) {
+  const fijos = fijo.id
+    ? datos.fijos.map((f) => (f.id === fijo.id ? fijo : f))
+    : [...datos.fijos, { ...fijo, id: nuevoId() }];
+  guardar({ ...datos, fijos });
+}
+
+// Los pagos ya hechos se quedan en la lista de gastos.
+export function eliminarFijo(id) {
+  guardar({ ...datos, fijos: datos.fijos.filter((f) => f.id !== id) });
+}
+
+export function pagarFijo(fijo, { monto, fecha, actualizar }) {
+  const pago = { id: nuevoId(), tipo: 'gasto', monto, fecha, nota: fijo.nombre, categoria: fijo.categoria, fijo: fijo.id };
+  guardar({
+    ...datos,
+    movimientos: [...datos.movimientos, pago],
+    fijos: actualizar ? datos.fijos.map((f) => (f.id === fijo.id ? { ...f, monto } : f)) : datos.fijos,
+  });
 }
 
 export function cambiarMoneda(moneda) {

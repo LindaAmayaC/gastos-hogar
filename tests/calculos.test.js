@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  adicionalesPorFuente, cuotasMes, fechaISO, gastosPorCategoria, historial, leerMonto, moverMes,
+  adicionalesPorFuente, cuotasMes, fechaISO, fijosMes, gastosPorCategoria, historial, leerMonto, moverMes,
   promedioDiario, resumenMes, salarioAcordado, validarDatos,
 } from '../js/calculos.js';
 
@@ -56,6 +56,27 @@ test('el reparto se conserva en las copias y las antiguas valen como un solo pag
   assert.deepEqual(leer({ reparto: [30, 70] }), [30, 70]);
   assert.deepEqual(leer({}), [100]);
   assert.deepEqual(leer({ reparto: [30, 90] }), [100]);
+});
+
+test('gastos fijos: estados, valor real pagado y reinicio cada mes', () => {
+  const fijo = (id, monto, dia, desde = '2026-11') => ({ id, nombre: id, categoria: 'servicios', monto, dia, desde });
+  const d = {
+    fijos: [fijo('luz', 100, 5), fijo('agua', 50, 10), fijo('tc', 300, 25), fijo('net', 80, 31), fijo('nuevo', 10, 1, '2026-12')],
+    movimientos: [{ ...mov('gasto', 120, '2026-12-04', 'servicios'), fijo: 'luz' }],
+  };
+  const dic = fijosMes(d, '2026-12', '2026-12-23');
+  assert.deepEqual(dic.lista.map((f) => [f.id, f.estado]),
+    [['nuevo', 'vencido'], ['agua', 'vencido'], ['tc', 'pronto'], ['net', 'pendiente'], ['luz', 'pagado']]);
+  assert.deepEqual([dic.pagado, dic.pendiente, dic.pagados], [120, 440, 1]);
+  const nov = fijosMes(d, '2026-11', '2026-11-01');
+  assert.equal(nov.pagados, 0);
+  assert.equal(nov.lista.length, 4);
+  assert.equal(nov.lista.at(-1).vence, '2026-11-30');
+  const copia = validarDatos({ salarios: {}, ...d }, ['COP']);
+  assert.deepEqual(copia.fijos, d.fijos);
+  assert.equal(copia.movimientos[0].fijo, 'luz');
+  assert.deepEqual(validarDatos({ salarios: {}, movimientos: [] }, ['COP']).fijos, []);
+  assert.throws(() => validarDatos({ salarios: {}, movimientos: [], fijos: [fijo('x', 5, 32)] }, ['COP']));
 });
 
 test('casi completo no se muestra como 100 %', () => {

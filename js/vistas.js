@@ -1,5 +1,5 @@
 import {
-  adicionalesPorFuente, categoriaDe, cuotasMes, fechaISO, fuenteDe, gastosPorCategoria, historial, mesDe, moverMes, promedioDiario, resumenMes,
+  adicionalesPorFuente, categoriaDe, cuotasMes, fechaISO, fijosMes, fuenteDe, gastosPorCategoria, historial, mesDe, moverMes, promedioDiario, resumenMes,
 } from './calculos.js';
 import { datos, MONEDAS } from './datos.js';
 import { corto, decimales, dinero, esc, mesCorto, nombreDia, nombreMes } from './formato.js';
@@ -65,6 +65,59 @@ function tarjetaSalario(r, cuotas) {
   </section>`;
 }
 
+const ESTADOS = {
+  pagado: '✅ Pagado', pendiente: '⏳ Pendiente', pronto: '🔔 Vence pronto', vencido: '⚠️ Vencido',
+};
+
+function filaFijo(f) {
+  const cat = categoriaDe(f.categoria);
+  return `<div class="fijo">
+    <button class="mov" data-accion="editar-fijo" data-id="${esc(f.id)}">
+      <span class="icono" style="--c:${cat.color}" aria-hidden="true">${cat.icono}</span>
+      <span class="detalle"><span>${esc(f.nombre)}</span><span class="chico ${f.estado === 'vencido' ? 'vencido' : 'suave'}">${ESTADOS[f.estado]}${f.estado === 'pagado' ? '' : ` · día ${Number(f.vence.slice(8))}`}</span></span>
+      <strong class="num">${dinero(f.valor)}</strong>
+    </button>
+    ${f.estado === 'pagado'
+    ? `<button class="accion" data-accion="editar" data-id="${esc(f.pagoId)}" aria-label="Ver pago de ${esc(f.nombre)}">Ver</button>`
+    : `<button class="accion pagar" data-accion="pagar-fijo" data-id="${esc(f.id)}" aria-label="Pagar ${esc(f.nombre)}">Pagar</button>`}</div>`;
+}
+
+const saldoTras = (r, f) => {
+  const queda = r.disponible - f.pendiente;
+  return queda < 0 ? `Te faltan ${dinero(-queda)} para cubrirlos.` : `Después de pagarlos te quedarán ${dinero(queda)}.`;
+};
+
+function tarjetaFijos(r, mes) {
+  const f = fijosMes(datos, mes);
+  if (!f.lista.length) {
+    return `<section class="tarjeta"><h2>Gastos fijos</h2>
+      <p class="suave">Arriendo, luz, internet, tarjeta: anótalos una vez y márcalos como pagados cada mes.</p>
+      <button class="boton" data-accion="nuevo-fijo">Agregar gasto fijo</button></section>`;
+  }
+  const faltan = f.lista.filter((x) => x.estado !== 'pagado');
+  return `<section class="tarjeta">
+    <div class="fila"><h2>Gastos fijos</h2><span class="num">${f.pagados} de ${f.lista.length} pagados</span></div>
+    ${pista((f.pagados / f.lista.length) * 100, 'var(--gasto)')}
+    <p>${faltan.length ? `Faltan ${dinero(f.pendiente)}. ${saldoTras(r, f)}` : 'Todo pagado este mes 🎉'}</p>
+    ${faltan.length ? `<div class="lista plana">${faltan.slice(0, 3).map(filaFijo).join('')}</div>` : ''}
+    <button class="boton" data-accion="ir" data-vista="fijos">Ver todos</button></section>`;
+}
+
+export function fijos({ mes }) {
+  const f = fijosMes(datos, mes);
+  const r = resumenMes(datos, mes);
+  const grupo = (titulo, lista) => (lista.length ? `<h2>${titulo}</h2><div class="lista">${lista.map(filaFijo).join('')}</div>` : '');
+  return `${selectorMes(mes)}
+    <section class="tarjeta"><h2>Gastos fijos</h2>
+      <div class="pareja"><p><span class="suave chico">Por pagar</span><strong class="num">${dinero(f.pendiente)}</strong></p>
+        <p><span class="suave chico">Pagado</span><strong class="num">${dinero(f.pagado)}</strong></p></div>
+      ${f.pendiente ? `<p class="suave chico">${saldoTras(r, f)}</p>` : ''}</section>
+    ${f.lista.length ? '' : '<p class="tarjeta vacio suave">Aún no hay gastos fijos en este mes.</p>'}
+    ${grupo('Por pagar', f.lista.filter((x) => x.estado !== 'pagado'))}
+    ${grupo('Pagados', f.lista.filter((x) => x.estado === 'pagado'))}
+    <button class="boton principal" data-accion="nuevo-fijo">Agregar gasto fijo</button>`;
+}
+
 function tarjetaAdicionales(r) {
   return `<section class="tarjeta">
     <div class="fila"><h2>Ingresos adicionales</h2>${r.otros ? `<strong class="num">${dinero(r.otros)}</strong>` : ''}</div>
@@ -89,6 +142,7 @@ export function inicio({ mes }) {
       </div>
     </section>
     ${tarjetaSalario(r, cuotasMes(datos, mes, decimales()))}
+    ${tarjetaFijos(r, mes)}
     ${tarjetaAdicionales(r)}
     <div class="fila"><h2>Últimos movimientos</h2>
       ${recientes.length ? '<button class="enlace" data-accion="ir" data-vista="movimientos">Ver todos</button>' : ''}</div>
@@ -178,10 +232,10 @@ export function ajustes({ mes }) {
       <fieldset><legend>Modo</legend><div class="paletas">${MODOS.map((m) => `
         <label class="opcion"><input type="radio" name="modo-color" value="${m.id}" ${m.id === modoActual() ? 'checked' : ''}>
           <b aria-hidden="true">${m.icono}</b>${m.nombre}</label>`).join('')}</div>
-        <p class="suave chico">Automático usa el modo que tenga tu iPhone.</p></fieldset>${PALETAS.map(({ grupo, opciones }) => `
-      <fieldset><legend>${grupo}</legend><div class="paletas">${opciones.map((p) => `
+        <p class="suave chico">Automático usa el modo que tenga tu iPhone.</p></fieldset>
+      <fieldset><legend>Paleta</legend><div class="paletas">${PALETAS.map((p) => `
         <label class="opcion"><input type="radio" name="paleta" value="${p.id}" ${p.id === paletaActual() ? 'checked' : ''}>
-          <span class="muestra" aria-hidden="true">${p.muestra.map((c) => `<i style="background:${c}"></i>`).join('')}</span>${p.nombre}</label>`).join('')}</div></fieldset>`).join('')}
+          <span class="muestra" aria-hidden="true">${p.muestra.map((c) => `<i style="background:${c}"></i>`).join('')}</span>${p.nombre}</label>`).join('')}</div></fieldset>
     </section>
     <section class="tarjeta"><h2>Salario mensual</h2>
       <p>${acordado ? `${dinero(acordado)} en ${nombreMes(mes)}, ${datos.reparto.length === 2 ? `cada 15 días: ${datos.reparto[0]}% y ${datos.reparto[1]}%` : 'en un solo pago'}.` : 'Aún no lo defines.'}</p>

@@ -101,6 +101,25 @@ export function cuotasMes(datos, mes, decimales = 0) {
   });
 }
 
+// Gastos fijos del mes. "Pagado" no se guarda aparte: lo está si hay un gasto de ese mes ligado a él,
+// así que borrar el pago lo devuelve a pendiente y cada mes empieza de nuevo sin hacer nada.
+export function fijosMes({ movimientos, fijos }, mes, hoy = fechaISO()) {
+  const [a, m] = mes.split('-').map(Number);
+  const ultimoDia = new Date(a, m, 0).getDate();
+  const pronto = (() => { const [x, y, z] = hoy.split('-').map(Number); return fechaISO(new Date(x, y - 1, z + 3)); })();
+  const lista = fijos.filter((f) => f.desde <= mes).map((f) => {
+    const pagos = movimientos.filter((p) => p.tipo === 'gasto' && p.fijo === f.id && mesDe(p.fecha) === mes);
+    const vence = fechaISO(new Date(a, m - 1, Math.min(f.dia, ultimoDia)));
+    let estado = 'pendiente';
+    if (pagos.length) estado = 'pagado';
+    else if (vence < hoy) estado = 'vencido';
+    else if (vence <= pronto) estado = 'pronto';
+    return { ...f, vence, estado, pagoId: pagos[0]?.id, valor: pagos.length ? sumar(pagos) : f.monto };
+  }).sort((x, y) => (x.estado === 'pagado') - (y.estado === 'pagado') || x.vence.localeCompare(y.vence));
+  const total = (pagado) => lista.reduce((t, f) => t + ((f.estado === 'pagado') === pagado ? f.valor : 0), 0);
+  return { lista, pagado: total(true), pendiente: total(false), pagados: lista.filter((f) => f.estado === 'pagado').length };
+}
+
 function agrupar(movimientos, mes, tipo, opciones, buscar) {
   const lista = movimientos.filter((m) => m.tipo === tipo && mesDe(m.fecha) === mes);
   const total = sumar(lista);
@@ -155,6 +174,7 @@ export function validarDatos(entrada, monedas) {
       id: String(m.id), tipo: m.tipo, monto: m.monto, fecha: m.fecha,
       nota: String(m.nota ?? '').slice(0, 80),
       ...(m.tipo === 'gasto' && { categoria: categoriaDe(m.categoria).id }),
+      ...(m.tipo === 'gasto' && m.fijo && { fijo: String(m.fijo) }),
       ...(m.tipo === 'salario' && [1, 2].includes(m.cuota) && { cuota: m.cuota }),
       ...(m.tipo === 'otro' && { categoria: fuenteDe(m.categoria).id }),
     };
@@ -169,8 +189,17 @@ export function validarDatos(entrada, monedas) {
     }
     salarios[mes] = monto;
   }
+  // Las copias anteriores no traen gastos fijos.
+  const fijos = (Array.isArray(entrada.fijos) ? entrada.fijos : []).map((f) => {
+    if (!f || !f.id || !montoValido(f.monto) || !Number.isInteger(f.dia) || f.dia < 1 || f.dia > 31
+      || !/^\d{4}-(0[1-9]|1[0-2])$/.test(f.desde) || !String(f.nombre ?? '').trim()) {
+      throw new Error('La copia tiene gastos fijos dañados');
+    }
+    return { id: String(f.id), nombre: String(f.nombre).slice(0, 40), categoria: categoriaDe(f.categoria).id, monto: f.monto, dia: f.dia, desde: f.desde };
+  });
+  if (new Set(fijos.map((f) => f.id)).size !== fijos.length) throw new Error('La copia tiene gastos fijos repetidos');
   // Las copias anteriores no traen reparto: equivalen a un solo pago.
   const [a, b] = Array.isArray(entrada.reparto) ? entrada.reparto : [];
   const reparto = Number.isInteger(a) && a > 0 && a < 100 && a + b === 100 ? [a, b] : [100];
-  return { reparto, moneda: monedas.includes(entrada.moneda) ? entrada.moneda : 'COP', movimientos, salarios };
+  return { reparto, moneda: monedas.includes(entrada.moneda) ? entrada.moneda : 'COP', movimientos, salarios, fijos };
 }
