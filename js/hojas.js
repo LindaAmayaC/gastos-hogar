@@ -95,44 +95,50 @@ export function hojaMovimiento({ tipo, mes, mov }) {
   alEliminar(form, () => eliminarMovimiento(mov.id));
 }
 
-// Opciones rápidas: nombre, categoría y dibujo de línea (SVG de 24 x 24).
-const COMUNES = [
-  ['Arriendo', 'vivienda', '<path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/>'],
-  ['Luz', 'servicios', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'],
-  ['Agua', 'servicios', '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'],
-  ['Gas', 'servicios', '<path d="M12 3c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2 1.5 2C11 9 10.5 6 12 3z"/>'],
-  ['Internet', 'servicios', '<path d="M4 10a12 12 0 0 1 16 0M7 13.5a7.5 7.5 0 0 1 10 0M10 17a3 3 0 0 1 4 0M12 20h.01"/>'],
-  ['Celular', 'servicios', '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'],
-  ['Tarjeta', 'deudas', '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>'],
-  ['Streaming', 'ocio', '<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10 9l5 2.5-5 2.5zM8 21h8"/>'],
-  ['Carro', 'transporte', '<path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4zM5 17v2M19 17v2M7 14h.01M17 14h.01"/>'],
+// Gastos fijos frecuentes: aparecen primero en Categoría y completan el nombre al elegirlos.
+const FRECUENTES = [
+  { nombre: 'Arriendo', categoria: 'vivienda', icono: '🏠' },
+  { nombre: 'Luz', categoria: 'servicios', icono: '💡' },
+  { nombre: 'Agua', categoria: 'servicios', icono: '💧' },
+  { nombre: 'Gas', categoria: 'servicios', icono: '🔥' },
+  { nombre: 'Internet', categoria: 'servicios', icono: '📶' },
+  { nombre: 'Celular', categoria: 'servicios', icono: '📱' },
+  { nombre: 'Tarjeta', categoria: 'deudas', icono: '💳' },
+  { nombre: 'Streaming', categoria: 'ocio', icono: '📺' },
+  { nombre: 'Carro', categoria: 'transporte', icono: '🚗' },
 ];
+const frecuente = (nombre) => FRECUENTES.find((f) => f.nombre === nombre);
 
 export function hojaFijo({ mes, fijo }) {
+  const conocido = fijo && frecuente(fijo.nombre);
+  const elegida = conocido?.categoria === fijo?.categoria ? conocido?.nombre : fijo?.categoria;
+  const opcion = (valor, icono, nombre) => `<option value="${valor}" ${valor === elegida ? 'selected' : ''}>${icono} ${nombre}</option>`;
   const form = abrir(fijo ? 'Editar gasto fijo' : 'Nuevo gasto fijo', `
-    ${fijo ? '' : `<div class="comunes">${COMUNES.map(([n, c, dibujo]) => `<button type="button" class="boton" data-comun="${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${dibujo}</svg>${n}</button>`).join('')}</div>`}
+    <div class="dos">
+      <label class="campo">Categoría<select name="categoria">
+        ${fijo ? '' : '<option value="">Elige una</option>'}
+        <optgroup label="Frecuentes">${FRECUENTES.map((f) => opcion(f.nombre, f.icono, f.nombre)).join('')}</optgroup>
+        <optgroup label="Generales">${CATEGORIAS.map((c) => opcion(c.id, c.icono, c.nombre)).join('')}</optgroup></select></label>
+      <label class="campo">Día de pago<input name="dia" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="1 a 31" value="${fijo?.dia ?? ''}"></label></div>
     <label class="campo">¿Qué pagas?<input name="nombre" maxlength="40" autocomplete="off" placeholder="Ej.: Luz" value="${esc(fijo?.nombre ?? '')}"></label>
     ${campoMonto('Valor habitual', fijo?.monto)}
     <p class="suave chico">Si un mes cambia, como la luz o la tarjeta, lo ajustas al pagar.</p>
-    <div class="dos">
-      <label class="campo">Categoría<select name="categoria">${CATEGORIAS.map((c) => `<option value="${c.id}" ${c.id === (fijo?.categoria ?? 'servicios') ? 'selected' : ''}>${c.icono} ${c.nombre}</option>`).join('')}</select></label>
-      <label class="campo">Día de pago<input name="dia" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="1 a 31" value="${fijo?.dia ?? ''}"></label></div>
     ${fijo ? '<button type="button" class="boton peligro" data-eliminar>Eliminar gasto fijo</button><p class="suave chico">Los pagos que ya hiciste se conservan en tu lista de gastos.</p>' : ''}`,
   (v) => {
     const nombre = v.nombre.trim();
     const dia = Number(v.dia);
+    if (!v.categoria) throw new Error('Elige una categoría.');
+    if (!(Number.isInteger(dia) && dia >= 1 && dia <= 31)) throw new Error('El día de pago debe estar entre 1 y 31.');
     if (!nombre) throw new Error('Escribe qué pagas.');
     exigir(v, false);
-    if (!(Number.isInteger(dia) && dia >= 1 && dia <= 31)) throw new Error('El día de pago debe estar entre 1 y 31.');
-    guardarFijo({ ...(fijo && { id: fijo.id }), nombre, categoria: v.categoria, monto: v.monto, dia, desde: fijo?.desde ?? mes });
+    const categoria = frecuente(v.categoria)?.categoria ?? v.categoria;
+    guardarFijo({ ...(fijo && { id: fijo.id }), nombre, categoria, monto: v.monto, dia, desde: fijo?.desde ?? mes });
     return 'Gasto fijo guardado';
   });
-  form.addEventListener('click', (e) => {
-    const boton = e.target.closest('[data-comun]');
-    if (!boton) return;
-    form.elements.nombre.value = boton.textContent;
-    form.elements.categoria.value = boton.dataset.comun;
-    form.elements.monto.focus();
+  form.elements.categoria.addEventListener('change', (e) => {
+    // Solo reemplaza el nombre si está vacío o lo puso la app; nunca lo que escribió la persona.
+    const nombre = form.elements.nombre;
+    if (!nombre.value.trim() || frecuente(nombre.value)) nombre.value = frecuente(e.target.value)?.nombre ?? '';
   });
   alEliminar(form, () => eliminarFijo(fijo.id));
 }
