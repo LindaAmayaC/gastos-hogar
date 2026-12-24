@@ -3,6 +3,7 @@ import {
 } from './calculos.js';
 import { datos, MONEDAS } from './datos.js';
 import { corto, decimales, dinero, esc, mesCorto, nombreDia, nombreMes } from './formato.js';
+import { estadoNube } from './nube.js';
 import { modoActual, MODOS, paletaActual, PALETAS } from './paletas.js';
 
 const selectorMes = (mes) => `
@@ -130,9 +131,11 @@ const desglose = (lista) => lista.map((c) => `<div class="cat">
   ${pista(c.porcentaje, c.color)}</div>`).join('');
 
 export function inicio({ mes }) {
+  const cuenta = estadoNube();
   const r = resumenMes(datos, mes);
   const recientes = delMes(mes).slice(0, 5);
-  return `${selectorMes(mes)}
+  return `${cuenta.correo || cuenta.enlazada ? '' : bienvenida()}
+    ${selectorMes(mes)}
     <section class="hero">
       <div><p class="suave">${r.disponible < 0 ? 'Gastaste de más' : 'Te queda este mes'}</p>
         <p class="saldo num">${dinero(Math.abs(r.disponible))}</p></div>
@@ -225,9 +228,30 @@ export function estadisticas({ mes, barra }) {
     </section>`;
 }
 
+const bienvenida = () => `<section class="hero bienvenida">
+  <div><h2>Tus gastos, siempre contigo</h2>
+    <p>Crea tu cuenta para guardarlos en la nube. Cada persona ve solo los suyos.</p></div>
+  <div class="dos"><button class="boton lleno" data-accion="registrarse">Crear cuenta</button>
+    <button class="boton borde" data-accion="entrar">Iniciar sesión</button></div></section>`;
+
+const invitacion = () => `<section class="tarjeta"><h2>Crea tu cuenta</h2>
+  <p class="suave">Tus gastos quedan guardados en la nube y los ves en cualquier dispositivo. Cada persona ve solo los suyos.</p>
+  <div class="dos"><button class="boton principal" data-accion="registrarse">Crear cuenta</button>
+    <button class="boton" data-accion="entrar">Iniciar sesión</button></div></section>`;
+
+function tarjetaNube() {
+  const n = estadoNube();
+  if (!n.correo && !n.enlazada) return invitacion();
+  return `<section class="tarjeta"><h2>Guardado en la nube</h2>
+    ${n.correo ? `<p class="suave chico">${esc(n.correo)}</p>` : ''}
+    <p id="estado-nube" role="status">${esc(n.texto)}</p>
+    ${n.correo ? '<button class="boton" data-accion="salir">Cerrar sesión</button>' : '<button class="boton" data-accion="entrar">Iniciar sesión</button>'}</section>`;
+}
+
 export function ajustes({ mes }) {
   const { acordado } = resumenMes(datos, mes);
   return `<h1>Ajustes</h1>
+    ${tarjetaNube()}
     <section class="tarjeta"><h2>Apariencia</h2>
       <fieldset><legend>Modo</legend><div class="paletas">${MODOS.map((m) => `
         <label class="opcion"><input type="radio" name="modo-color" value="${m.id}" ${m.id === modoActual() ? 'checked' : ''}>
@@ -246,7 +270,7 @@ export function ajustes({ mes }) {
     `<option value="${c}" ${c === datos.moneda ? 'selected' : ''}>${m.nombre} (${c})</option>`).join('')}</select>
       <p class="suave chico">Solo cambia el símbolo; no convierte los montos ya guardados.</p></section>
     <section class="tarjeta"><h2>Copia de seguridad</h2>
-      <p class="suave chico">Tus datos están solo en este teléfono. Guarda una copia de vez en cuando en Archivos o iCloud.</p>
+      <p class="suave chico">${estadoNube().enlazada ? 'Es un respaldo aparte de la nube, por si borras algo por error.' : 'Tus datos están solo en este teléfono.'} Guarda una copia de vez en cuando en Archivos o iCloud.</p>
       <button class="boton" data-accion="exportar">Guardar copia</button>
       <button class="boton" data-accion="importar">Restaurar copia</button></section>`;
 }

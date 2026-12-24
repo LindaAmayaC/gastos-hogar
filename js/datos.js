@@ -1,8 +1,11 @@
-// Único archivo que sabe dónde se guardan los datos.
-// Para sincronizar entre dos teléfonos, aquí se cambiaría localStorage por una base en la nube.
+// Los datos viven aquí, en el teléfono. Si hay cuenta, nube.js los sincroniza con Firebase.
 import { validarDatos } from './calculos.js';
+import { aplanar, armar, diferencias, faltantes, iguales, mezclar } from './sincro.js';
 
 const CLAVE = 'gastos-hogar:v1';
+// Lista de piezas por subir. Existe solo si el teléfono ya está enlazado con la nube.
+const CLAVE_PENDIENTES = 'gastos-hogar:pendientes';
+const CLAVE_DUENO = 'gastos-hogar:cuenta'; // a qué cuenta pertenecen los datos de este teléfono
 
 export const MONEDAS = {
   COP: { nombre: 'Peso colombiano', decimales: 0 },
@@ -31,8 +34,52 @@ export let datos = cargar();
 
 // Guarda primero y solo entonces cambia lo que se ve; si el iPhone no tiene espacio, lanza error.
 function guardar(nuevos) {
+  // Lo pendiente se anota antes: si algo falla después, sobra una subida, pero no se pierde un cambio.
+  if (enlazada()) anotar([...pendientes(), ...diferencias(datos, nuevos)]);
+  escribir(nuevos);
+  alGuardarLocal();
+}
+
+function escribir(nuevos) {
   localStorage.setItem(CLAVE, JSON.stringify(nuevos));
   datos = nuevos;
+}
+
+let alGuardarLocal = () => {};
+export function avisarAlGuardar(f) { alGuardarLocal = f; }
+
+// --- Sincronización ---
+export const enlazada = () => localStorage.getItem(CLAVE_PENDIENTES) !== null;
+export const dueno = () => localStorage.getItem(CLAVE_DUENO);
+export const pendientes = () => JSON.parse(localStorage.getItem(CLAVE_PENDIENTES) ?? '[]');
+const anotar = (claves) => localStorage.setItem(CLAVE_PENDIENTES, JSON.stringify([...new Set(claves)]));
+
+// Mezcla lo que hay en la nube con lo de este teléfono. Devuelve true si algo cambió aquí.
+// `sinEstrenar`: en la nube no existe ningún documento, ni siquiera vacío.
+export function recibir(remoto, sinEstrenar, cuenta) {
+  const local = aplanar(datos);
+  let porSubir = pendientes();
+  // Primera vez (o alguien borró la base): se conserva lo de ambos lados y se sube lo que falte allá.
+  if (!enlazada() || sinEstrenar) porSubir = [...porSubir, ...faltantes(remoto, local)];
+  const nuevos = validarDatos(armar(mezclar(remoto, local, porSubir)), Object.keys(MONEDAS));
+  const cambio = diferencias(datos, nuevos).length > 0;
+  if (cambio) escribir(nuevos);
+  localStorage.setItem(CLAVE_DUENO, cuenta);
+  anotar(porSubir);
+  return cambio;
+}
+
+// Quita de pendientes lo que ya subió, salvo que haya cambiado mientras subía.
+export function marcarSubidos(claves, enviado) {
+  const local = aplanar(datos);
+  const listas = new Set(claves.filter((k) => local.has(k) === enviado.has(k) && iguales(local.get(k), enviado.get(k))));
+  anotar(pendientes().filter((k) => !listas.has(k)));
+}
+
+export function desenlazar() {
+  localStorage.removeItem(CLAVE_PENDIENTES);
+  localStorage.removeItem(CLAVE_DUENO);
+  escribir(vacio());
 }
 
 const nuevoId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;

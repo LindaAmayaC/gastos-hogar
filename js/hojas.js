@@ -1,6 +1,7 @@
 // Formularios que suben desde abajo.
 import { CATEGORIAS, cuotasMes, fechaISO, fuenteDe, FUENTES, leerMonto, mesDe, resumenMes } from './calculos.js';
 import { datos, definirSalario, eliminarFijo, eliminarMovimiento, guardarFijo, guardarMovimiento, pagarFijo } from './datos.js';
+import { crearCuenta, entrar, recuperar, salir } from './nube.js';
 import { decimales, dinero, esc, nombreMes, numero } from './formato.js';
 
 const hoja = document.querySelector('#hoja');
@@ -33,16 +34,25 @@ function abrir(titulo, cuerpo, guardar) {
       e.target.value = n ? numero(n) : '';
     }
   });
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    const boton = form.querySelector('[type=submit]');
+    if (boton.disabled) return;
     const campos = Object.fromEntries(new FormData(form));
     const valores = { ...campos, monto: leerMonto(campos.monto ?? '', decimales()) };
     try {
-      const mensaje = guardar(valores);
+      let mensaje = guardar(valores);
+      if (mensaje instanceof Promise) {
+        boton.disabled = true;
+        mensaje = await mensaje;
+        if (!form.isConnected || !hoja.open) return alGuardar(null, mensaje);
+      }
       hoja.close();
       alGuardar(valores.fecha, mensaje);
     } catch (err) {
       error.textContent = err.name === 'QuotaExceededError' ? 'No hay espacio para guardar en este teléfono.' : err.message;
+    } finally {
+      boton.disabled = false;
     }
   });
   hoja.showModal();
@@ -253,6 +263,62 @@ export function hojaPagoSalario(mes) {
     form.querySelector('.error').textContent = '';
     equivale();
   });
+}
+
+const campoCorreo = '<label class="campo">Correo<input type="email" name="correo" autocomplete="username" autocapitalize="none" spellcheck="false"></label>';
+
+export function hojaRegistro() {
+  const form = abrir('Crear cuenta', `
+    ${campoCorreo}
+    <label class="campo">Contraseña (mínimo 8 caracteres)<input type="password" name="contrasena" autocomplete="new-password"></label>
+    <p class="suave chico">Cada persona ve solo sus propios gastos. Lo que ya anotaste en este dispositivo se guarda en esta cuenta.</p>
+    <button type="button" class="enlace" data-entrar>Ya tengo cuenta</button>`,
+  async (v) => {
+    if (!v.correo.trim()) throw new Error('Escribe tu correo.');
+    if (v.contrasena.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
+    await crearCuenta(v.correo.trim(), v.contrasena);
+    return 'Cuenta creada';
+  });
+  form.querySelector('[type=submit]').textContent = 'Crear';
+  form.querySelector('[data-entrar]').addEventListener('click', () => { hoja.close(); hojaEntrar(); });
+  form.elements.correo.focus();
+}
+
+export function hojaEntrar() {
+  const form = abrir('Iniciar sesión', `
+    ${campoCorreo}
+    <label class="campo">Contraseña<input type="password" name="contrasena" autocomplete="current-password"></label>
+    <p class="suave chico">Lo que ya anotaste en este dispositivo se guarda en esta cuenta.</p>
+    <button type="button" class="enlace" data-olvido>Olvidé mi contraseña</button>
+    <p class="chico" data-enviado role="status"></p>`,
+  async (v) => {
+    if (!v.correo.trim() || !v.contrasena) throw new Error('Escribe tu correo y tu contraseña.');
+    await entrar(v.correo.trim(), v.contrasena);
+    return 'Sesión iniciada';
+  });
+  form.querySelector('[type=submit]').textContent = 'Entrar';
+  form.querySelector('[data-olvido]').addEventListener('click', async (e) => {
+    const correo = form.elements.correo.value.trim();
+    const error = form.querySelector('.error');
+    error.textContent = correo ? '' : 'Escribe tu correo arriba y toca de nuevo.';
+    if (!correo) return;
+    e.target.disabled = true;
+    try {
+      await recuperar(correo);
+      form.querySelector('[data-enviado]').textContent = 'Si ese correo tiene cuenta, te llegará un mensaje para cambiar la contraseña. Revisa también el correo no deseado.';
+    } catch (err) {
+      error.textContent = err.message;
+    } finally {
+      e.target.disabled = false;
+    }
+  });
+  form.elements.correo.focus();
+}
+
+export function hojaSalir() {
+  abrir('Cerrar sesión', '<p>Tus datos se quitarán de este dispositivo, pero seguirán en la nube. Cuando vuelvas a entrar, los verás de nuevo.</p>',
+    async () => { await salir(); return 'Sesión cerrada'; })
+    .querySelector('[type=submit]').textContent = 'Salir';
 }
 
 export function hojaRestaurar(cantidad, restaurar) {

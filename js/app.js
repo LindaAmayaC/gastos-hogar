@@ -1,6 +1,7 @@
 import { fechaISO, mesDe, moverMes, validarDatos } from './calculos.js';
-import { cambiarMoneda, datos, MONEDAS, restaurar } from './datos.js';
-import { conectar, hojaDefinirSalario, hojaFijo, hojaMovimiento, hojaPagarFijo, hojaPagoSalario, hojaRestaurar } from './hojas.js';
+import { avisarAlGuardar, cambiarMoneda, datos, MONEDAS, restaurar } from './datos.js';
+import { conectar, hojaDefinirSalario, hojaEntrar, hojaFijo, hojaMovimiento, hojaPagarFijo, hojaPagoSalario, hojaRegistro, hojaRestaurar, hojaSalir } from './hojas.js';
+import { estadoNube, iniciarNube, subir } from './nube.js';
 import { aplicarApariencia, elegirModo, elegirPaleta } from './paletas.js';
 import * as vistas from './vistas.js';
 
@@ -69,6 +70,9 @@ const acciones = {
   'nuevo-fijo': () => hojaFijo({ mes: estado.mes }),
   'editar-fijo': ({ id }) => hojaFijo({ mes: estado.mes, fijo: datos.fijos.find((f) => f.id === id) }),
   'pagar-fijo': ({ id }) => hojaPagarFijo(estado.mes, datos.fijos.find((f) => f.id === id)),
+  registrarse: () => hojaRegistro(),
+  entrar: () => hojaEntrar(),
+  salir: () => hojaSalir(),
   exportar,
   importar: () => $('#archivo').click(),
 };
@@ -118,5 +122,10 @@ document.addEventListener('visibilitychange', () => {
 
 aplicarApariencia();
 pintar();
+avisarAlGuardar(() => { subir(); });
+iniciarNube({
+  alCambiar: pintar,
+  alEstado: () => { const el = $('#estado-nube'); if (el) el.textContent = estadoNube().texto; },
+});
 navigator.storage?.persist?.();
 navigator.serviceWorker?.register('sw.js').catch(() => {});

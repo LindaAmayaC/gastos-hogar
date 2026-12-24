@@ -1,6 +1,6 @@
 # Gastos del hogar
 
-App web instalable (PWA) para registrar los gastos de la casa desde el iPhone. HTML, CSS y JavaScript, sin dependencias ni compilación.
+App web instalable (PWA) para registrar los gastos de la casa desde el iPhone. HTML, CSS y JavaScript, sin compilación.
 
 ## Qué hace
 
@@ -24,6 +24,8 @@ npm test
 | --- | --- |
 | `js/calculos.js` | Reglas y sumas, sin pantalla. Aquí están las categorías y los tipos de ingreso |
 | `js/datos.js` | Guardado en el teléfono (`localStorage`) y monedas |
+| `js/sincro.js` | Reglas para mezclar el teléfono con la nube |
+| `js/nube.js` | Conexión con Firebase e inicio de sesión |
 | `js/vistas.js` | Pantallas |
 | `js/hojas.js` | Formularios |
 | `js/app.js` | Eventos y navegación |
@@ -33,10 +35,14 @@ npm test
 
 Si agregas un archivo, súmalo a la lista de `sw.js` para que funcione sin internet.
 
+## Nube (opcional)
+
+Firebase con inicio de sesión por correo y Firestore. La app guarda primero en el teléfono y sincroniza cuando hay internet. Cada persona crea su cuenta desde la app y ve solo sus datos (`hogares/<uid>`). Las reglas están en `firestore.rules` y se publican a mano en la consola de Firebase. En Authentication se ve quién se ha registrado.
+
 ## Instalar en el iPhone
 
 1. Publica la carpeta en un sitio con HTTPS (GitHub Pages, Netlify, Vercel).
 2. Abre la dirección en Safari.
 3. Toca Compartir y luego "Agregar a inicio".
 
-Los datos quedan solo en ese teléfono y no se suben a ningún servidor. Empieza a registrar desde la app instalada, no desde Safari: cada una guarda sus datos por separado.
+Sin cuenta, los datos quedan solo en ese teléfono. Empieza a registrar desde la app instalada, no desde Safari: cada una guarda sus datos por separado.
