@@ -95,14 +95,22 @@ export function hojaMovimiento({ tipo, mes, mov }) {
   alEliminar(form, () => eliminarMovimiento(mov.id));
 }
 
+// Opciones rápidas: nombre, categoría y dibujo de línea (SVG de 24 x 24).
 const COMUNES = [
-  ['Arriendo', 'vivienda'], ['Luz', 'servicios'], ['Agua', 'servicios'], ['Gas', 'servicios'],
-  ['Internet', 'servicios'], ['Celular', 'servicios'], ['Tarjeta', 'deudas'], ['Streaming', 'ocio'],
+  ['Arriendo', 'vivienda', '<path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/>'],
+  ['Luz', 'servicios', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'],
+  ['Agua', 'servicios', '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'],
+  ['Gas', 'servicios', '<path d="M12 3c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.5 1 2 1.5 2C11 9 10.5 6 12 3z"/>'],
+  ['Internet', 'servicios', '<path d="M4 10a12 12 0 0 1 16 0M7 13.5a7.5 7.5 0 0 1 10 0M10 17a3 3 0 0 1 4 0M12 20h.01"/>'],
+  ['Celular', 'servicios', '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'],
+  ['Tarjeta', 'deudas', '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>'],
+  ['Streaming', 'ocio', '<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10 9l5 2.5-5 2.5zM8 21h8"/>'],
+  ['Carro', 'transporte', '<path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11M3 17v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4zM5 17v2M19 17v2M7 14h.01M17 14h.01"/>'],
 ];
 
 export function hojaFijo({ mes, fijo }) {
   const form = abrir(fijo ? 'Editar gasto fijo' : 'Nuevo gasto fijo', `
-    ${fijo ? '' : `<div class="comunes">${COMUNES.map(([n, c]) => `<button type="button" class="boton" data-comun="${c}">${n}</button>`).join('')}</div>`}
+    ${fijo ? '' : `<div class="comunes">${COMUNES.map(([n, c, dibujo]) => `<button type="button" class="boton" data-comun="${c}"><svg viewBox="0 0 24 24" aria-hidden="true">${dibujo}</svg>${n}</button>`).join('')}</div>`}
     <label class="campo">¿Qué pagas?<input name="nombre" maxlength="40" autocomplete="off" placeholder="Ej.: Luz" value="${esc(fijo?.nombre ?? '')}"></label>
     ${campoMonto('Valor habitual', fijo?.monto)}
     <p class="suave chico">Si un mes cambia, como la luz o la tarjeta, lo ajustas al pagar.</p>
@@ -120,10 +128,10 @@ export function hojaFijo({ mes, fijo }) {
     return 'Gasto fijo guardado';
   });
   form.addEventListener('click', (e) => {
-    const categoria = e.target.dataset?.comun;
-    if (!categoria) return;
-    form.elements.nombre.value = e.target.textContent;
-    form.elements.categoria.value = categoria;
+    const boton = e.target.closest('[data-comun]');
+    if (!boton) return;
+    form.elements.nombre.value = boton.textContent;
+    form.elements.categoria.value = boton.dataset.comun;
     form.elements.monto.focus();
   });
   alEliminar(form, () => eliminarFijo(fijo.id));
