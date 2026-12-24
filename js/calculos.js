@@ -4,7 +4,7 @@ export const CATEGORIAS = [
   { id: 'mercado', nombre: 'Mercado', icono: '🛒', color: '#00b894' },
   { id: 'vivienda', nombre: 'Vivienda', icono: '🏠', color: '#6a4ce2' },
   { id: 'servicios', nombre: 'Servicios', icono: '💡', color: '#f2a600' },
-  { id: 'transporte', nombre: 'Transporte', icono: '🚌', color: '#257de0' },
+  { id: 'transporte', nombre: 'Transporte', icono: '🚗', color: '#257de0' },
   { id: 'salud', nombre: 'Salud', icono: '💊', color: '#ec4647' },
   { id: 'restaurantes', nombre: 'Comer fuera', icono: '🍽️', color: '#f47230' },
   { id: 'educacion', nombre: 'Educación', icono: '📚', color: '#0aa5c9' },
